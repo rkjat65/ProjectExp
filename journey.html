@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>India T20 World Cup 2026 – The Journey</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Teko:wght@400;500;600;700&family=Barlow:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --win:#00e676;--loss:#ff1744;--gold:#ffc400;--bg:#03060f;
+  --navy:#050d1f;--glow-win:0 0 20px #00e67666;--glow-loss:0 0 20px #ff174466;
+  --glow-gold:0 0 30px #ffc40088;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:'Barlow',sans-serif;color:white}
+
+/* INTRO SCREEN */
+#intro{
+  position:fixed;inset:0;z-index:9999;
+  background:radial-gradient(ellipse at 30% 50%, #0a1a3a 0%, #03060f 70%);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  transition:opacity 0.8s ease, transform 0.8s ease;
+}
+#intro.hide{opacity:0;transform:scale(1.05);pointer-events:none}
+.intro-flag{
+  font-size:5rem;
+  animation:flagwave 2s ease-in-out infinite;
+  filter:drop-shadow(0 0 30px rgba(255,153,0,0.6));
+}
+@keyframes flagwave{0%,100%{transform:rotate(-5deg) scale(1)}50%{transform:rotate(5deg) scale(1.05)}}
+.intro-title{
+  font-family:'Teko',sans-serif;font-size:clamp(2.5rem,8vw,5rem);font-weight:700;
+  text-align:center;line-height:1;margin:20px 0 8px;
+  background:linear-gradient(135deg,#fff 30%,var(--gold) 60%,#ff6d00 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  text-shadow:none;letter-spacing:2px;
+}
+.intro-sub{
+  font-family:'Rajdhani',sans-serif;font-size:1rem;letter-spacing:6px;
+  color:rgba(255,255,255,0.4);text-transform:uppercase;margin-bottom:40px;text-align:center
+}
+.intro-stats{
+  display:flex;gap:30px;margin-bottom:50px;flex-wrap:wrap;justify-content:center
+}
+.intro-stat{text-align:center}
+.intro-stat .num{
+  font-family:'Teko',sans-serif;font-size:2.8rem;font-weight:700;line-height:1;
+  color:var(--gold);text-shadow:var(--glow-gold)
+}
+.intro-stat .lbl{font-size:0.65rem;letter-spacing:3px;color:rgba(255,255,255,0.35);text-transform:uppercase}
+.start-btn{
+  background:none;border:1px solid rgba(255,196,0,0.5);
+  color:var(--gold);font-family:'Teko',sans-serif;font-size:1.4rem;font-weight:600;
+  letter-spacing:6px;padding:14px 48px;cursor:pointer;
+  position:relative;overflow:hidden;transition:all 0.3s;
+  text-transform:uppercase;
+}
+.start-btn::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,196,0,0.1),transparent);
+  transform:translateX(-100%);transition:transform 0.4s;
+}
+.start-btn:hover::before{transform:translateX(100%)}
+.start-btn:hover{border-color:var(--gold);box-shadow:var(--glow-gold);color:white}
+
+/* MAIN APP */
+#app{position:fixed;inset:0;display:flex;flex-direction:column;opacity:0;transition:opacity 0.8s 0.3s}
+#app.show{opacity:1}
+
+/* HEADER */
+#header{
+  height:54px;min-height:54px;
+  background:linear-gradient(90deg,rgba(5,13,31,0.97) 0%,rgba(10,26,58,0.97) 100%);
+  border-bottom:1px solid rgba(255,196,0,0.12);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;z-index:100;position:relative;flex-shrink:0;
+}
+.h-title{font-family:'Teko',sans-serif;font-size:1.3rem;font-weight:600;letter-spacing:2px;color:var(--gold)}
+.h-record{font-family:'Rajdhani',sans-serif;font-size:0.75rem;letter-spacing:2px;color:rgba(255,255,255,0.4)}
+.h-right{display:flex;align-items:center;gap:10px}
+.h-badge{
+  font-family:'Rajdhani',sans-serif;font-size:0.7rem;font-weight:700;letter-spacing:1px;
+  padding:3px 10px;border-radius:2px;
+}
+.h-badge.won{background:rgba(0,230,118,0.15);color:var(--win);border:1px solid rgba(0,230,118,0.25)}
+.h-badge.lost{background:rgba(255,23,68,0.15);color:var(--loss);border:1px solid rgba(255,23,68,0.25)}
+
+/* MAP */
+#map{flex:1;z-index:1;min-height:0}
+.leaflet-container{background:#030810!important}
+
+/* BOTTOM TIMELINE */
+#timeline{
+  height:100px;min-height:100px;
+  background:rgba(3,6,15,0.97);
+  border-top:1px solid rgba(255,255,255,0.06);
+  display:flex;align-items:center;
+  padding:0 12px;gap:6px;overflow-x:auto;
+  scrollbar-width:none;flex-shrink:0;
+}
+#timeline::-webkit-scrollbar{display:none}
+.tl-match{
+  flex-shrink:0;width:90px;height:76px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;position:relative;border:1px solid rgba(255,255,255,0.05);
+  border-radius:4px;transition:all 0.3s;padding:6px 4px;gap:3px;
+  opacity:0.35;transform:translateY(6px);
+  transition:opacity 0.4s, transform 0.4s, border-color 0.3s, background 0.3s;
+}
+.tl-match.revealed{opacity:1;transform:translateY(0)}
+.tl-match.active{
+  background:rgba(255,255,255,0.07);transform:translateY(-4px)!important;
+  box-shadow:0 -3px 0 0 var(--current-color, #fff) inset;
+}
+.tl-match.win-card{--current-color:var(--win)}
+.tl-match.loss-card{--current-color:var(--loss)}
+.tl-match.upcoming-card{--current-color:var(--gold)}
+.tl-match:hover{opacity:1;transform:translateY(-2px)}
+.tl-dot{
+  width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,0.5);
+  display:flex;align-items:center;justify-content:center;font-size:0.6rem;font-weight:700;
+}
+.tl-dot.win{background:var(--win);box-shadow:0 0 8px #00e67655;color:#003515}
+.tl-dot.loss{background:var(--loss);box-shadow:0 0 8px #ff174455;color:#fff}
+.tl-dot.upcoming{background:var(--gold);box-shadow:0 0 8px #ffc40055;color:#332800;font-size:0.7rem}
+.tl-opp{font-family:'Rajdhani',sans-serif;font-size:0.65rem;font-weight:600;letter-spacing:0.5px;text-align:center;color:rgba(255,255,255,0.8);line-height:1.1}
+.tl-stage{font-size:0.55rem;color:rgba(255,255,255,0.35);letter-spacing:1px;text-transform:uppercase;text-align:center}
+.tl-num{font-family:'Teko',sans-serif;font-size:0.7rem;color:rgba(255,255,255,0.2)}
+.tl-conn{
+  flex-shrink:0;width:14px;height:2px;
+  background:linear-gradient(90deg,rgba(255,196,0,0.15),rgba(255,196,0,0.35));
+  margin:0 -2px;opacity:0;transition:opacity 0.5s;
+}
+.tl-conn.revealed{opacity:1}
+
+/* PLAYBACK BAR */
+#playbar{
+  height:46px;min-height:46px;
+  background:rgba(3,6,15,0.98);
+  border-top:1px solid rgba(255,255,255,0.05);
+  display:flex;align-items:center;justify-content:center;gap:16px;
+  flex-shrink:0;
+}
+.pb-btn{
+  background:none;border:1px solid rgba(255,255,255,0.12);
+  color:rgba(255,255,255,0.6);border-radius:2px;
+  padding:4px 12px;font-family:'Rajdhani',sans-serif;font-size:0.7rem;
+  font-weight:600;letter-spacing:1px;cursor:pointer;transition:all 0.2s;
+  text-transform:uppercase;
+}
+.pb-btn:hover{border-color:var(--gold);color:var(--gold)}
+.pb-btn.active{border-color:var(--gold);color:var(--gold);background:rgba(255,196,0,0.07)}
+.pb-progress{
+  font-family:'Teko',sans-serif;font-size:1rem;
+  color:rgba(255,255,255,0.3);letter-spacing:2px;min-width:80px;text-align:center
+}
+.pb-speed{
+  font-family:'Rajdhani',sans-serif;font-size:0.65rem;letter-spacing:2px;
+  color:rgba(255,255,255,0.25);cursor:pointer;padding:4px 6px;transition:color 0.2s;
+}
+.pb-speed:hover{color:var(--gold)}
+
+/* MATCH REVEAL PANEL */
+#matchPanel{
+  position:absolute;left:16px;top:70px;z-index:500;
+  width:300px;
+  pointer-events:none;
+}
+.mp-card{
+  background:rgba(3,6,15,0.94);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:4px;
+  overflow:hidden;
+  transform:translateX(-120%) rotateY(15deg);
+  opacity:0;
+  transition:transform 0.6s cubic-bezier(0.22,1,0.36,1), opacity 0.5s;
+  pointer-events:all;
+  backdrop-filter:blur(8px);
+}
+.mp-card.show{transform:translateX(0) rotateY(0);opacity:1}
+.mp-card.exit{transform:translateX(-120%) rotateY(-15deg);opacity:0}
+.mp-accent{height:3px;background:var(--mc,#fff)}
+.mp-top{padding:12px 14px 8px;display:flex;justify-content:space-between;align-items:flex-start}
+.mp-stage{font-family:'Rajdhani',sans-serif;font-size:0.6rem;letter-spacing:3px;color:rgba(255,255,255,0.35);text-transform:uppercase}
+.mp-date{font-family:'Rajdhani',sans-serif;font-size:0.6rem;color:rgba(255,255,255,0.25)}
+.mp-vs{padding:0 14px 6px;display:flex;align-items:baseline;gap:8px}
+.mp-vstext{font-size:0.65rem;color:rgba(255,255,255,0.3);font-family:'Rajdhani',sans-serif}
+.mp-opp{font-family:'Teko',sans-serif;font-size:1.9rem;font-weight:600;line-height:1;color:white;letter-spacing:1px}
+.mp-result{
+  margin:0 14px 8px;padding:6px 10px;
+  font-family:'Rajdhani',sans-serif;font-size:0.9rem;font-weight:700;letter-spacing:1px;
+  border-left:3px solid var(--mc,#fff);background:rgba(255,255,255,0.04);color:var(--mc,#fff)
+}
+.mp-score{padding:0 14px 8px;font-size:0.75rem;color:rgba(255,255,255,0.45);font-family:'Barlow',sans-serif;font-weight:300}
+.mp-venue{padding:0 14px 10px;font-size:0.65rem;color:rgba(255,255,255,0.25);font-family:'Rajdhani',sans-serif;letter-spacing:1px}
+.mp-potm{
+  margin:0 14px 12px;padding:8px;
+  background:rgba(255,196,0,0.05);border:1px solid rgba(255,196,0,0.12);
+}
+.mp-potm-lbl{font-size:0.55rem;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:2px;font-family:'Rajdhani',sans-serif;font-weight:600}
+.mp-potm-name{font-family:'Teko',sans-serif;font-size:1.1rem;color:white;letter-spacing:1px}
+.mp-potm-stat{font-size:0.7rem;color:rgba(255,255,255,0.4);font-family:'Barlow',sans-serif}
+.mp-players{padding:0 14px 14px;display:flex;flex-wrap:wrap;gap:4px}
+.mp-player{
+  font-size:0.6rem;font-family:'Rajdhani',sans-serif;font-weight:600;letter-spacing:0.5px;
+  padding:2px 7px;border:1px solid rgba(255,255,255,0.08);color:rgba(255,255,255,0.6);
+}
+
+/* JOURNEY NARRATOR */
+#narrator{
+  position:absolute;bottom:160px;left:50%;transform:translateX(-50%);
+  z-index:400;white-space:nowrap;
+  font-family:'Teko',sans-serif;font-size:1.4rem;font-weight:500;letter-spacing:3px;
+  color:rgba(255,255,255,0.6);
+  opacity:0;transition:opacity 0.5s;pointer-events:none;text-transform:uppercase;
+  text-shadow:0 0 20px rgba(0,0,0,0.8);
+}
+#narrator.show{opacity:1}
+
+/* PARTICLES */
+#particles{position:absolute;inset:0;pointer-events:none;z-index:200;overflow:hidden}
+.particle{
+  position:absolute;border-radius:50%;
+  animation:particle-fly var(--dur,1.5s) ease-out forwards;
+  pointer-events:none;
+}
+@keyframes particle-fly{
+  0%{transform:translate(0,0) scale(1);opacity:1}
+  100%{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}
+}
+
+/* LEAFLET POPUP */
+.leaflet-popup-content-wrapper{
+  background:rgba(3,6,15,0.96)!important;
+  border:1px solid rgba(255,196,0,0.2)!important;
+  border-radius:2px!important;
+  box-shadow:0 8px 32px rgba(0,0,0,0.7)!important;
+  color:white!important;
+}
+.leaflet-popup-tip{background:rgba(3,6,15,0.96)!important}
+.leaflet-popup-content{
+  margin:12px 14px!important;
+  font-family:'Barlow',sans-serif;font-size:0.8rem;
+}
+.leaflet-popup-close-button{color:rgba(255,255,255,0.3)!important;font-size:16px!important}
+.leaflet-popup-close-button:hover{color:white!important}
+
+/* ANIMATED TRAIL */
+.journey-path{stroke-dashoffset:0;transition:stroke-dashoffset 1.5s ease}
+
+/* MOBILE */
+@media(max-width:640px){
+  #matchPanel{width:calc(100vw - 32px)}
+  .intro-title{font-size:2.2rem}
+}
+</style>
+</head>
+<body>
+
+<!-- INTRO SCREEN -->
+<div id="intro">
+  <div class="intro-flag">🇮🇳</div>
+  <div class="intro-title">TEAM INDIA<br>T20 WORLD CUP<br>2026</div>
+  <div class="intro-sub">ICC Men's T20 World Cup · India & Sri Lanka</div>
+  <div class="intro-stats">
+    <div class="intro-stat"><div class="num">9</div><div class="lbl">Matches</div></div>
+    <div class="intro-stat"><div class="num" style="color:var(--win)">7</div><div class="lbl">Wins</div></div>
+    <div class="intro-stat"><div class="num" style="color:var(--loss)">1</div><div class="lbl">Loss</div></div>
+    <div class="intro-stat"><div class="num" style="color:var(--gold)">🏆</div><div class="lbl">Final</div></div>
+  </div>
+  <button class="start-btn" onclick="startJourney()">▶ PLAY THE JOURNEY</button>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <div id="header">
+    <div>
+      <div class="h-title">🏏 INDIA'S JOURNEY</div>
+      <div class="h-record">T20 WORLD CUP 2026 · ALL VENUES</div>
+    </div>
+    <div class="h-right">
+      <div class="h-badge won" id="winBadge">WINS: 0</div>
+      <div class="h-badge lost" id="lossBadge">LOSSES: 0</div>
+    </div>
+  </div>
+
+  <div id="map"></div>
+
+  <!-- Floating match card -->
+  <div id="matchPanel">
+    <div class="mp-card" id="mpCard">
+      <div class="mp-accent" id="mpAccent"></div>
+      <div class="mp-top"><div class="mp-stage" id="mpStage"></div><div class="mp-date" id="mpDate"></div></div>
+      <div class="mp-vs"><div class="mp-vstext">INDIA vs</div><div class="mp-opp" id="mpOpp"></div></div>
+      <div class="mp-result" id="mpResult"></div>
+      <div class="mp-score" id="mpScore"></div>
+      <div class="mp-venue" id="mpVenue"></div>
+      <div class="mp-potm" id="mpPotm"></div>
+      <div class="mp-players" id="mpPlayers"></div>
+    </div>
+  </div>
+
+  <!-- Narrator -->
+  <div id="narrator"></div>
+
+  <!-- Particles -->
+  <div id="particles"></div>
+
+  <!-- TIMELINE -->
+  <div id="timeline"></div>
+
+  <!-- PLAYBAR -->
+  <div id="playbar">
+    <button class="pb-btn" onclick="prevMatch()" id="btnPrev">◀ PREV</button>
+    <button class="pb-btn active" onclick="toggleAuto()" id="btnAuto">⏸ PAUSE</button>
+    <button class="pb-btn" onclick="nextMatch()" id="btnNext">NEXT ▶</button>
+    <div class="pb-progress" id="pbProgress">1 / 9</div>
+    <div class="pb-speed" onclick="cycleSpeed()" id="pbSpeed">SPEED: 1×</div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════
+//  DATA
+// ══════════════════════════════
+const MATCHES = [
+  {
+    id:1,stage:"Group A · Match 1",date:"Feb 7, 2026",opponent:"United States",
+    result:"win",margin:"Won by 29 runs",score:"IND 161/9 (20.0) | UNI 132/8 (20.0)",
+    venue:"Wankhede Stadium",city:"Mumbai",country:"India",
+    lat:18.9388,lng:72.8258,
+    potm:"SA Yadav",potmStat:"Player of the Match",
+    keyPlayers:["IND 161/9 (20.0)","UNI 132/8 (20.0)"],
+    note:"India won by 29 runs. SA Yadav took Player of the Match honours at the Wankhede."
+  },
+  {
+    id:2,stage:"Group A · Match 2",date:"Feb 12, 2026",opponent:"Namibia",
+    result:"win",margin:"Won by 93 runs",score:"IND 209/9 (20.0) | NAM 116/10 (18.2)",
+    venue:"Arun Jaitley Stadium",city:"Delhi",country:"India",
+    lat:28.6358,lng:77.2245,
+    potm:"HH Pandya",potmStat:"Player of the Match",
+    keyPlayers:["IND 209/9 (20.0)","NAM 116/10 (18.2)"],
+    note:"India demolished Namibia by 93 runs. Hardik Pandya was outstanding throughout."
+  },
+  {
+    id:3,stage:"Group A · Match 3",date:"Feb 15, 2026",opponent:"Pakistan",
+    result:"win",margin:"Won by 61 runs",score:"IND 175/7 (20.0) | PAK 114/10 (18.0)",
+    venue:"R Premadasa Stadium",city:"Colombo",country:"Sri Lanka",
+    lat:6.9218,lng:79.8674,
+    potm:"Ishan Kishan",potmStat:"Player of the Match",
+    keyPlayers:["IND 175/7 (20.0)","PAK 114/10 (18.0)"],
+    note:"India beat Pakistan by 61 runs. Ishan Kishan was sensational with the bat."
+  },
+  {
+    id:4,stage:"Group A · Match 4",date:"Feb 18, 2026",opponent:"Netherlands",
+    result:"win",margin:"Won by 17 runs",score:"IND 193/6 (20.0) | NET 176/7 (20.0)",
+    venue:"Narendra Modi Stadium",city:"Ahmedabad",country:"India",
+    lat:23.0921,lng:72.5957,
+    potm:"S Dube",potmStat:"Player of the Match",
+    keyPlayers:["IND 193/6 (20.0)","NET 176/7 (20.0)"],
+    note:"India sealed Super 8 qualification. S Dube starred to clinch the win by 17 runs."
+  },
+  {
+    id:5,stage:"Super 8 · Match 5",date:"Feb 22, 2026",opponent:"South Africa",
+    result:"loss",margin:"South Africa won by 76 runs",score:"IND 111/10 (18.5) | SOU 187/7 (20.0)",
+    venue:"Narendra Modi Stadium",city:"Ahmedabad",country:"India",
+    lat:23.0900,lng:72.5960,
+    potm:"DA Miller (SA)",potmStat:"Player of the Match",
+    keyPlayers:["SOU 187/7 (20.0)","IND 111/10 (18.5)"],
+    note:"India's only defeat — bowled out for 111. DA Miller's 187/7 was too good on the day."
+  },
+  {
+    id:6,stage:"Super 8 · Match 6",date:"Feb 26, 2026",opponent:"Zimbabwe",
+    result:"win",margin:"Won by 72 runs",score:"IND 256/4 (20.0) | ZIM 184/6 (20.0)",
+    venue:"MA Chidambaram Stadium, Chepauk",city:"Chennai",country:"India",
+    lat:13.0630,lng:80.2792,
+    potm:"HH Pandya",potmStat:"Player of the Match",
+    keyPlayers:["IND 256/4 (20.0)","ZIM 184/6 (20.0)"],
+    note:"India bounced back brilliantly. Hardik Pandya was Player of the Match again."
+  },
+  {
+    id:7,stage:"Super 8 · Match 7",date:"Mar 1, 2026",opponent:"West Indies",
+    result:"win",margin:"Won by 5 wickets",score:"WES 195/4 (20.0) | IND 199/5 (19.2)",
+    venue:"Eden Gardens",city:"Kolkata",country:"India",
+    lat:22.5645,lng:88.3431,
+    potm:"SV Samson",potmStat:"Player of the Match",
+    keyPlayers:["WES 195/4 (20.0)","IND 199/5 (19.2)"],
+    note:"Sanju Samson guided India to a tense 5-wicket chase at Eden Gardens."
+  },
+  {
+    id:8,stage:"Semi-Final",date:"Mar 5, 2026",opponent:"England",
+    result:"win",margin:"Won by 7 runs",score:"IND 253/7 (20.0) | ENG 246/7 (20.0)",
+    venue:"Wankhede Stadium",city:"Mumbai",country:"India",
+    lat:18.9405,lng:72.8270,
+    potm:"SV Samson",potmStat:"Player of the Match",
+    keyPlayers:["IND 253/7 (20.0)","ENG 246/7 (20.0)"],
+    note:"499 runs in a thriller — Sanju Samson's second POTM award sealed India's place in the Final."
+  },
+  {
+    id:9,stage:"GRAND FINAL",date:"Mar 8, 2026",opponent:"New Zealand",
+    result:"upcoming",margin:"UPCOMING · 1:30 PM IST",score:"IND vs NZ",
+    venue:"Narendra Modi Stadium",city:"Ahmedabad",country:"India",
+    lat:23.0921,lng:72.5957,
+    potm:"TBD",potmStat:"—",
+    keyPlayers:[],
+    note:"India chasing their 3rd T20 World Cup title 🏆"
+  }
+];
+
+const getColor = r => r==='win'?'#00e676':r==='loss'?'#ff1744':'#ffc400';
+const FLAGS = {'United States':'🇺🇸',Namibia:'🇳🇦',Pakistan:'🇵🇰',Netherlands:'🇳🇱','South Africa':'🇿🇦',Zimbabwe:'🇿🇼','West Indies':'🌴',England:'🏴󠁧󠁢󠁥󠁮󠁧󠁿','New Zealand':'🇳🇿'};
+
+// ══════════════════════════════
+//  STATE
+// ══════════════════════════════
+let currentIdx = -1;
+let autoPlay = true;
+let autoTimer = null;
+let speeds = [2500,4500,7000];
+let speedIdx = 0;
+let mapMarkers = [];
+let pathPoints = [];
+let drawnLines = [];
+let wins = 0, losses = 0;
+
+// ══════════════════════════════
+//  MAP INIT
+// ══════════════════════════════
+const map = L.map('map',{center:[20,82],zoom:5,zoomControl:false,attributionControl:false});
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
+  subdomains:'abcd',maxZoom:19
+}).addTo(map);
+L.control.zoom({position:'topright'}).addTo(map);
+
+// ══════════════════════════════
+//  TIMELINE BUILD
+// ══════════════════════════════
+const tlEl = document.getElementById('timeline');
+MATCHES.forEach((m,i)=>{
+  const item = document.createElement('div');
+  item.className=`tl-match ${m.result}-card`;
+  item.id=`tl-${i}`;
+  const f = FLAGS[m.opponent]||'🏏';
+  item.innerHTML=`
+    <div class="tl-dot ${m.result}">${m.result==='upcoming'?'🏆':i+1}</div>
+    <div class="tl-opp">${f} ${m.opponent}</div>
+    <div class="tl-stage">${m.stage.split('·')[0].trim()}</div>
+  `;
+  item.onclick=()=>goToMatch(i,true);
+  tlEl.appendChild(item);
+  if(i<MATCHES.length-1){
+    const conn=document.createElement('div');
+    conn.className='tl-conn';
+    conn.id=`conn-${i}`;
+    tlEl.appendChild(conn);
+  }
+});
+
+// ══════════════════════════════
+//  JOURNEY PLAYBACK
+// ══════════════════════════════
+function startJourney(){
+  document.getElementById('intro').classList.add('hide');
+  document.getElementById('app').classList.add('show');
+  setTimeout(()=>{
+    goToMatch(0,false);
+    scheduleNext();
+  },800);
+}
+
+function goToMatch(idx,manual=false){
+  if(manual){clearAutoTimer()}
+  if(idx===currentIdx) return;
+  currentIdx=idx;
+  const m=MATCHES[idx];
+
+  // Update timeline items
+  MATCHES.forEach((_,i)=>{
+    const el=document.getElementById(`tl-${i}`);
+    el.classList.toggle('active',i===idx);
+    if(i<=idx) el.classList.add('revealed');
+    const conn=document.getElementById(`conn-${i}`);
+    if(conn && i<idx) conn.classList.add('revealed');
+  });
+
+  // Scroll timeline
+  const tlItem=document.getElementById(`tl-${idx}`);
+  tlItem.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+
+  // Stats
+  if(m.result==='win') wins++;
+  if(m.result==='loss') losses++;
+  document.getElementById('winBadge').textContent=`WINS: ${wins}`;
+  document.getElementById('lossBadge').textContent=`LOSSES: ${losses}`;
+  document.getElementById('pbProgress').textContent=`${idx+1} / ${MATCHES.length}`;
+
+  // Map animate
+  const zoom = (m.stage.includes('FINAL')||m.stage.includes('Semi')) ? 7 : 6;
+  map.flyTo([m.lat,m.lng],zoom,{duration:1.4,easeLinearity:0.3});
+
+  // Draw path segment
+  pathPoints.push([m.lat,m.lng]);
+  if(pathPoints.length>1){
+    const line=L.polyline(
+      [pathPoints[pathPoints.length-2],pathPoints[pathPoints.length-1]],
+      {color:'rgba(255,196,0,0.3)',weight:2,dashArray:'5,8',opacity:0}
+    ).addTo(map);
+    drawnLines.push(line);
+    setTimeout(()=>{line.setStyle({opacity:1})},700);
+  }
+
+  // Place marker with animation
+  setTimeout(()=>placeMarker(m,idx),900);
+
+  // Show match card
+  showMatchCard(m);
+
+  // Narrator
+  showNarrator(m,idx);
+
+  // Particles after card
+  setTimeout(()=>burst(m),1200);
+
+  if(manual){
+    if(autoPlay) scheduleNext();
+  }
+}
+
+function placeMarker(m,idx){
+  const color=getColor(m.result);
+  const isFinal=m.result==='upcoming';
+  const size=isFinal?50:36;
+
+  const icon=L.divIcon({
+    className:'',
+    html:`<div style="
+      width:${size}px;height:${size}px;border-radius:50%;
+      background:${color};
+      border:2.5px solid rgba(255,255,255,0.8);
+      box-shadow:0 0 ${isFinal?'24px':'12px'} ${color}88;
+      display:flex;align-items:center;justify-content:center;
+      font-family:'Teko',sans-serif;font-size:${isFinal?'22px':'14px'};
+      font-weight:700;color:${m.result==='win'?'#003515':m.result==='loss'?'#fff':'#332800'};
+      cursor:pointer;
+      animation:markerPop 0.5s cubic-bezier(0.175,0.885,0.32,1.275);
+    ">${isFinal?'🏆':(idx+1)}</div>
+    <style>
+    @keyframes markerPop{0%{transform:scale(0);opacity:0}70%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}
+    </style>`,
+    iconSize:[size,size],iconAnchor:[size/2,size/2],popupAnchor:[0,-size/2-4]
+  });
+
+  const popup=L.popup({maxWidth:220}).setContent(`
+    <div style="font-family:'Rajdhani',sans-serif">
+      <div style="font-family:'Teko',sans-serif;font-size:1.1rem;font-weight:600;margin-bottom:4px">
+        ${FLAGS[m.opponent]||'🏏'} India vs ${m.opponent}
+      </div>
+      <div style="color:${color};font-weight:700;margin-bottom:3px">${m.margin}</div>
+      <div style="font-size:0.72rem;color:rgba(255,255,255,0.5);margin-bottom:3px">${m.score}</div>
+      <div style="font-size:0.65rem;color:rgba(255,255,255,0.3)">📍 ${m.venue}</div>
+    </div>`);
+
+  const marker=L.marker([m.lat,m.lng],{icon}).addTo(map).bindPopup(popup);
+  marker.on('click',()=>{showMatchCard(m);});
+  mapMarkers.push(marker);
+}
+
+// ══════════════════════════════
+//  MATCH PANEL
+// ══════════════════════════════
+function showMatchCard(m){
+  const card=document.getElementById('mpCard');
+  const color=getColor(m.result);
+
+  // Exit old
+  card.classList.remove('show');
+  card.classList.add('exit');
+
+  setTimeout(()=>{
+    card.style.setProperty('--mc',color);
+    document.getElementById('mpAccent').style.background=color;
+    document.getElementById('mpStage').textContent=m.stage;
+    document.getElementById('mpDate').textContent=m.date;
+    document.getElementById('mpOpp').textContent=`${FLAGS[m.opponent]||''} ${m.opponent}`;
+    document.getElementById('mpResult').textContent=m.margin;
+    document.getElementById('mpResult').style.borderLeftColor=color;
+    document.getElementById('mpResult').style.color=color;
+    // Render score as two innings lines
+    const scoreLines = m.score.split('|').map(s=>s.trim());
+    document.getElementById('mpScore').innerHTML = scoreLines.map(s=>`<div style="margin-bottom:2px">${s}</div>`).join('');
+    document.getElementById('mpVenue').textContent=`📍 ${m.venue}, ${m.city} · ${m.country}`;
+
+    const potmEl=document.getElementById('mpPotm');
+    if(m.potm&&m.potm!=='TBD'){
+      potmEl.style.display='block';
+      potmEl.innerHTML=`<div class="mp-potm-lbl">🏅 Player of the Match</div>
+        <div class="mp-potm-name">${m.potm}</div>`;
+    } else {
+      potmEl.style.display=m.result==='upcoming'?'block':'none';
+      if(m.result==='upcoming') potmEl.innerHTML=`<div class="mp-potm-lbl" style="color:var(--gold)">⭐ Grand Final</div><div class="mp-potm-stat" style="color:rgba(255,255,255,0.5)">India chasing their 3rd T20 WC title</div>`;
+    }
+
+    const pp=document.getElementById('mpPlayers');
+    pp.innerHTML='';
+
+    card.classList.remove('exit');
+    card.classList.add('show');
+  },300);
+}
+
+// ══════════════════════════════
+//  NARRATOR
+// ══════════════════════════════
+const NARRATIONS=[
+  "MATCH 1 · GROUP STAGE BEGINS","MATCH 2 · DOMINANT DISPLAY",
+  "MATCH 3 · THE CLASH","MATCH 4 · QUALIFY!",
+  "MATCH 5 · A RARE STUMBLE","MATCH 6 · THE BOUNCE BACK",
+  "MATCH 7 · SAMSON MAGIC","SEMI-FINAL · THE THRILLER",
+  "⭐ GRAND FINAL ⭐"
+];
+function showNarrator(m,idx){
+  const el=document.getElementById('narrator');
+  el.style.color=getColor(m.result);
+  el.textContent=NARRATIONS[idx]||m.stage;
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2500);
+}
+
+// ══════════════════════════════
+//  PARTICLES
+// ══════════════════════════════
+function burst(m){
+  const el=document.getElementById('particles');
+  const colors=m.result==='win'?['#00e676','#69ff47','#00e5ff','#fff']:
+               m.result==='loss'?['#ff1744','#ff6090','#ff4569','#ffab40']:
+               ['#ffc400','#ffe57f','#fff','#ff9100'];
+  const cx=window.innerWidth*0.5,cy=window.innerHeight*0.5;
+  const count=m.result==='upcoming'?60:m.result==='win'?35:20;
+  for(let i=0;i<count;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    const size=Math.random()*5+3;
+    const angle=Math.random()*Math.PI*2;
+    const dist=100+Math.random()*200;
+    const dur=0.8+Math.random()*1.2;
+    p.style.cssText=`
+      left:${cx}px;top:${cy}px;
+      width:${size}px;height:${size}px;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      --dx:${Math.cos(angle)*dist}px;--dy:${Math.sin(angle)*dist}px;
+      --dur:${dur}s;
+    `;
+    el.appendChild(p);
+    setTimeout(()=>p.remove(),dur*1000+100);
+  }
+}
+
+// ══════════════════════════════
+//  AUTO PLAY
+// ══════════════════════════════
+function scheduleNext(){
+  clearAutoTimer();
+  if(!autoPlay) return;
+  const delay=speeds[speedIdx];
+  autoTimer=setTimeout(()=>{
+    const next=currentIdx+1;
+    if(next<MATCHES.length){
+      goToMatch(next,false);
+      scheduleNext();
+    } else {
+      autoPlay=false;
+      document.getElementById('btnAuto').textContent='↩ REPLAY';
+    }
+  },delay);
+}
+function clearAutoTimer(){if(autoTimer){clearTimeout(autoTimer);autoTimer=null}}
+function toggleAuto(){
+  const btn=document.getElementById('btnAuto');
+  if(btn.textContent.includes('REPLAY')){
+    resetJourney();return;
+  }
+  autoPlay=!autoPlay;
+  btn.textContent=autoPlay?'⏸ PAUSE':'▶ PLAY';
+  btn.classList.toggle('active',autoPlay);
+  if(autoPlay) scheduleNext();
+  else clearAutoTimer();
+}
+function nextMatch(){
+  const n=currentIdx+1;
+  if(n<MATCHES.length) goToMatch(n,true);
+}
+function prevMatch(){
+  const p=currentIdx-1;
+  if(p>=0) goToMatch(p,true);
+}
+function cycleSpeed(){
+  speedIdx=(speedIdx+1)%speeds.length;
+  const labels=['1×','0.5×','0.25×'];
+  document.getElementById('pbSpeed').textContent=`SPEED: ${labels[speedIdx]}`;
+}
+function resetJourney(){
+  // Clear markers & lines
+  mapMarkers.forEach(m=>map.removeLayer(m));
+  drawnLines.forEach(l=>map.removeLayer(l));
+  mapMarkers=[];drawnLines=[];pathPoints=[];
+  wins=0;losses=0;currentIdx=-1;
+  document.getElementById('winBadge').textContent='WINS: 0';
+  document.getElementById('lossBadge').textContent='LOSSES: 0';
+  MATCHES.forEach((_,i)=>{
+    document.getElementById(`tl-${i}`).classList.remove('revealed','active');
+    const c=document.getElementById(`conn-${i}`);
+    if(c) c.classList.remove('revealed');
+  });
+  document.getElementById('mpCard').classList.remove('show','exit');
+  autoPlay=true;
+  document.getElementById('btnAuto').textContent='⏸ PAUSE';
+  document.getElementById('btnAuto').classList.add('active');
+  map.setView([20,82],5,{animate:true,duration:0.8});
+  setTimeout(()=>{goToMatch(0,false);scheduleNext();},1000);
+}
+</script>
+</body>
+</html>

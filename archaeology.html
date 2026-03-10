@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Archaeological Sources — Interactive Learning</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sand: #e8d5a3;
+  --terracotta: #c4622d;
+  --deep-earth: #2c1a0e;
+  --clay: #8b5e3c;
+  --bone: #f5ead8;
+  --ash: #d4c4a8;
+  --stone: #6b5d4f;
+  --gold: #d4a017;
+  --obsidian: #1a1208;
+  --moss: #4a5e3a;
+  --sky-ancient: #7a9ab5;
+  --glow: rgba(212, 160, 23, 0.15);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--deep-earth);
+  color: var(--bone);
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 28px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* Grain texture overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.4;
+}
+
+/* ===== NAVIGATION ===== */
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  background: linear-gradient(to bottom, rgba(26,18,8,0.98), rgba(26,18,8,0));
+  padding: 16px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 13px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.8;
+}
+
+.nav-progress {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.nav-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--stone);
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.nav-dot.active { background: var(--gold); transform: scale(1.4); }
+.nav-dot.done { background: var(--terracotta); }
+
+.xp-badge {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  color: var(--gold);
+  background: rgba(212,160,23,0.1);
+  border: 1px solid rgba(212,160,23,0.3);
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+/* ===== HERO / HOOK SECTION ===== */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 80px 24px 40px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background: 
+    radial-gradient(ellipse at 20% 80%, rgba(139,94,60,0.3) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(196,98,45,0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(212,160,23,0.05) 0%, transparent 70%);
+}
+
+.strata-bg {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 40%;
+  background: linear-gradient(to bottom, transparent, rgba(44,26,14,0.8));
+}
+
+.hero-eyebrow {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--terracotta);
+  margin-bottom: 24px;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.2s forwards;
+}
+
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(42px, 7vw, 88px);
+  font-weight: 900;
+  line-height: 1.0;
+  color: var(--sand);
+  margin-bottom: 16px;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.4s forwards;
+}
+
+.hero-title em {
+  color: var(--terracotta);
+  font-style: italic;
+}
+
+.hero-subtitle {
+  font-size: 22px;
+  color: var(--ash);
+  max-width: 600px;
+  margin: 0 auto 48px;
+  font-weight: 300;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.6s forwards;
+}
+
+.hook-card {
+  background: linear-gradient(135deg, rgba(196,98,45,0.15), rgba(212,160,23,0.08));
+  border: 1px solid rgba(212,160,23,0.25);
+  border-radius: 2px;
+  padding: 28px 36px;
+  max-width: 640px;
+  margin: 0 auto 40px;
+  font-size: 20px;
+  font-style: italic;
+  color: var(--sand);
+  position: relative;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.8s forwards;
+}
+
+.hook-card::before {
+  content: '💡';
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 24px;
+  background: var(--deep-earth);
+  padding: 0 8px;
+}
+
+.start-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--terracotta);
+  color: var(--bone);
+  border: none;
+  padding: 16px 36px;
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.3s;
+  letter-spacing: 1px;
+  opacity: 0;
+  animation: fadeUp 0.8s 1s forwards;
+}
+.start-btn:hover { background: var(--clay); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(196,98,45,0.3); }
+
+/* ===== SECTIONS GENERAL ===== */
+.section {
+  padding: 80px 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.section-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--terracotta);
+  margin-bottom: 12px;
+}
+
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(28px, 4vw, 48px);
+  font-weight: 700;
+  color: var(--sand);
+  margin-bottom: 40px;
+  line-height: 1.2;
+}
+
+/* ===== DIG LAYERS SECTION ===== */
+.dig-site {
+  background: linear-gradient(to bottom, var(--deep-earth), #1e0f05);
+  padding: 80px 0;
+  border-top: 1px solid rgba(139,94,60,0.3);
+  border-bottom: 1px solid rgba(139,94,60,0.3);
+}
+
+.dig-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.layer-wrapper {
+  position: relative;
+  margin-bottom: 4px;
+}
+
+.layer {
+  display: flex;
+  align-items: stretch;
+  cursor: pointer;
+  transition: all 0.4s;
+  position: relative;
+  overflow: hidden;
+}
+
+.layer:hover .layer-front { transform: translateX(-4px); }
+
+.layer-depth {
+  width: 60px;
+  min-width: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: rgba(255,255,255,0.3);
+  border-right: 1px dashed rgba(139,94,60,0.3);
+  padding: 16px 0;
+  gap: 4px;
+}
+
+.layer-front {
+  flex: 1;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  transition: transform 0.3s;
+}
+
+.layer-icon { font-size: 28px; flex-shrink: 0; }
+
+.layer-info { flex: 1; }
+.layer-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--sand);
+}
+.layer-hint { font-size: 14px; color: var(--ash); opacity: 0.7; }
+
+.layer-arrow {
+  font-size: 18px;
+  color: var(--gold);
+  transition: transform 0.3s;
+  opacity: 0.6;
+}
+.layer.open .layer-arrow { transform: rotate(90deg); opacity: 1; }
+
+.layer-content {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.5s ease, opacity 0.3s;
+  opacity: 0;
+  padding-left: 60px;
+}
+.layer.open .layer-content { max-height: 300px; opacity: 1; }
+
+.layer-content-inner {
+  padding: 20px 24px;
+  border-left: 2px solid var(--terracotta);
+  margin: 8px 0 16px;
+  font-size: 16px;
+  color: var(--ash);
+  line-height: 1.8;
+}
+
+.layer-content-inner strong { color: var(--sand); }
+
+/* Layer colors */
+.layer-0 .layer-front { background: rgba(74,94,58,0.15); border-left: 3px solid var(--moss); }
+.layer-1 .layer-front { background: rgba(107,93,79,0.2); border-left: 3px solid var(--stone); }
+.layer-2 .layer-front { background: rgba(139,94,60,0.25); border-left: 3px solid var(--clay); }
+.layer-3 .layer-front { background: rgba(196,98,45,0.2); border-left: 3px solid var(--terracotta); }
+.layer-4 .layer-front { background: rgba(212,160,23,0.15); border-left: 3px solid var(--gold); }
+
+/* ===== SURVIVAL SIMULATION ===== */
+.survival-section {
+  padding: 80px 24px;
+  background: linear-gradient(to bottom, #1e0f05, var(--deep-earth));
+}
+
+.survival-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+  max-width: 900px;
+  margin: 40px auto;
+}
+
+.survival-item {
+  background: rgba(139,94,60,0.1);
+  border: 1px solid rgba(139,94,60,0.3);
+  border-radius: 2px;
+  padding: 24px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.survival-item:hover { border-color: var(--gold); transform: translateY(-3px); }
+.survival-item.revealed-yes {
+  background: rgba(74,94,58,0.25);
+  border-color: var(--moss);
+}
+.survival-item.revealed-no {
+  background: rgba(60,30,15,0.5);
+  border-color: rgba(100,60,40,0.3);
+  opacity: 0.6;
+}
+
+.item-emoji { font-size: 40px; display: block; margin-bottom: 12px; }
+.item-name { font-size: 15px; color: var(--sand); font-weight: 600; }
+.item-result {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(26,18,8,0.92);
+  opacity: 0;
+  transition: opacity 0.3s;
+  padding: 12px;
+  font-size: 13px;
+  color: var(--ash);
+  line-height: 1.5;
+}
+.survival-item.revealed-yes .item-result,
+.survival-item.revealed-no .item-result { opacity: 1; }
+
+.result-icon { font-size: 32px; margin-bottom: 8px; }
+
+.sim-instructions {
+  text-align: center;
+  color: var(--ash);
+  font-style: italic;
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+
+.sim-counter {
+  text-align: center;
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  color: var(--gold);
+  margin-top: 16px;
+}
+
+/* ===== MYTH VS REALITY ===== */
+.myth-section {
+  padding: 80px 24px;
+}
+
+.myth-cards {
+  display: grid;
+  gap: 20px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.myth-card {
+  border: 1px solid rgba(139,94,60,0.3);
+  border-radius: 2px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.myth-top {
+  padding: 20px 24px;
+  background: rgba(100,40,20,0.25);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.myth-badge {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #e05a3a;
+  background: rgba(224,90,58,0.15);
+  border: 1px solid rgba(224,90,58,0.3);
+  padding: 3px 10px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.myth-text { font-size: 16px; color: var(--ash); }
+
+.reality-bottom {
+  padding: 0;
+  max-height: 0;
+  overflow: hidden;
+  transition: all 0.4s ease;
+}
+.myth-card.revealed .reality-bottom {
+  max-height: 200px;
+  padding: 20px 24px;
+}
+.myth-card.revealed { border-color: var(--moss); }
+
+.reality-inner {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.reality-badge {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--moss);
+  background: rgba(74,94,58,0.15);
+  border: 1px solid rgba(74,94,58,0.4);
+  padding: 3px 10px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.reality-text { font-size: 16px; color: var(--sand); line-height: 1.7; }
+
+.reveal-hint {
+  text-align: center;
+  font-size: 13px;
+  color: var(--stone);
+  font-family: 'Space Mono', monospace;
+  margin-top: 20px;
+}
+
+/* ===== DUAL COMPARE ===== */
+.compare-section {
+  padding: 80px 24px;
+  background: rgba(0,0,0,0.2);
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 60px 1fr;
+  gap: 0;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.compare-col {
+  padding: 32px 28px;
+}
+.compare-col-a { background: rgba(122,154,181,0.08); border: 1px solid rgba(122,154,181,0.2); }
+.compare-col-b { background: rgba(196,98,45,0.08); border: 1px solid rgba(196,98,45,0.2); }
+
+.compare-divider {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: var(--gold);
+  position: relative;
+}
+.compare-divider::before {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 1px;
+  background: rgba(212,160,23,0.2);
+}
+
+.compare-header {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+.compare-col-a .compare-header { color: var(--sky-ancient); }
+.compare-col-b .compare-header { color: var(--terracotta); }
+
+.compare-item {
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(139,94,60,0.15);
+  font-size: 16px;
+  color: var(--ash);
+  line-height: 1.6;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.compare-item:last-child { border-bottom: none; }
+.compare-dot { color: var(--gold); margin-top: 4px; flex-shrink: 0; font-size: 12px; }
+
+/* ===== QUIZ ===== */
+.quiz-section {
+  padding: 80px 24px;
+  background: linear-gradient(to bottom, rgba(44,26,14,0.5), rgba(26,18,8,0.8));
+}
+
+.quiz-container {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.quiz-card {
+  background: rgba(44,26,14,0.8);
+  border: 1px solid rgba(139,94,60,0.4);
+  border-radius: 2px;
+  padding: 40px;
+  display: none;
+}
+.quiz-card.active { display: block; }
+
+.quiz-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+.quiz-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--stone);
+  letter-spacing: 2px;
+}
+.quiz-type {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: rgba(212,160,23,0.1);
+  border: 1px solid rgba(212,160,23,0.2);
+  color: var(--gold);
+  letter-spacing: 2px;
+}
+
+.quiz-question {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  color: var(--sand);
+  margin-bottom: 32px;
+  line-height: 1.5;
+}
+
+.quiz-options {
+  display: grid;
+  gap: 12px;
+}
+
+.quiz-option {
+  padding: 16px 20px;
+  background: rgba(139,94,60,0.1);
+  border: 1px solid rgba(139,94,60,0.3);
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--ash);
+  text-align: left;
+  transition: all 0.2s;
+  font-family: 'Crimson Pro', serif;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.quiz-option:hover:not(.disabled) { border-color: var(--gold); color: var(--sand); background: rgba(212,160,23,0.08); }
+.quiz-option.correct { border-color: var(--moss); background: rgba(74,94,58,0.2); color: var(--bone); }
+.quiz-option.wrong { border-color: rgba(224,90,58,0.5); background: rgba(100,40,20,0.3); color: var(--ash); text-decoration: line-through; opacity: 0.7; }
+.quiz-option.disabled { cursor: default; }
+
+.option-letter {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  color: var(--stone);
+  flex-shrink: 0;
+}
+
+.quiz-explanation {
+  display: none;
+  margin-top: 24px;
+  padding: 20px;
+  background: rgba(212,160,23,0.08);
+  border-left: 3px solid var(--gold);
+  font-size: 16px;
+  color: var(--sand);
+  line-height: 1.7;
+}
+.quiz-explanation.show { display: block; }
+.quiz-explanation strong { color: var(--gold); }
+
+.quiz-next {
+  display: none;
+  margin-top: 24px;
+  background: var(--terracotta);
+  color: var(--bone);
+  border: none;
+  padding: 14px 32px;
+  cursor: pointer;
+  font-family: 'Playfair Display', serif;
+  font-size: 17px;
+  transition: all 0.2s;
+}
+.quiz-next.show { display: block; }
+.quiz-next:hover { background: var(--clay); }
+
+.quiz-progress-bar {
+  height: 3px;
+  background: rgba(139,94,60,0.3);
+  margin-bottom: 40px;
+  position: relative;
+}
+.quiz-progress-fill {
+  height: 100%;
+  background: var(--terracotta);
+  transition: width 0.5s ease;
+}
+
+.quiz-score {
+  display: none;
+  text-align: center;
+  padding: 40px;
+}
+.quiz-score.show { display: block; }
+.score-number {
+  font-family: 'Playfair Display', serif;
+  font-size: 80px;
+  color: var(--gold);
+  line-height: 1;
+  margin-bottom: 16px;
+}
+.score-msg {
+  font-size: 22px;
+  color: var(--sand);
+  margin-bottom: 32px;
+}
+.score-detail { color: var(--ash); font-size: 16px; margin-bottom: 32px; }
+
+.restart-btn {
+  background: transparent;
+  border: 1px solid var(--terracotta);
+  color: var(--terracotta);
+  padding: 12px 28px;
+  cursor: pointer;
+  font-family: 'Playfair Display', serif;
+  font-size: 16px;
+  transition: all 0.2s;
+}
+.restart-btn:hover { background: var(--terracotta); color: var(--bone); }
+
+/* ===== FLASHCARDS ===== */
+.flashcard-section {
+  padding: 80px 24px;
+}
+
+.flashcard-wrapper {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.flashcard {
+  perspective: 1200px;
+  height: 260px;
+  margin-bottom: 32px;
+  cursor: pointer;
+}
+
+.flashcard-inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.4,0,0.2,1);
+}
+.flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+
+.flashcard-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border: 1px solid rgba(139,94,60,0.4);
+}
+
+.flashcard-front { background: linear-gradient(135deg, rgba(44,26,14,0.9), rgba(26,18,8,0.95)); }
+.flashcard-back {
+  background: linear-gradient(135deg, rgba(74,94,58,0.2), rgba(44,26,14,0.9));
+  transform: rotateY(180deg);
+  border-color: rgba(74,94,58,0.4);
+}
+
+.card-side-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--stone);
+  margin-bottom: 20px;
+}
+
+.card-question {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  color: var(--sand);
+  line-height: 1.4;
+}
+
+.card-answer {
+  font-size: 17px;
+  color: var(--bone);
+  line-height: 1.7;
+}
+
+.card-flip-hint {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--stone);
+  letter-spacing: 2px;
+  margin-top: 16px;
+  opacity: 0.6;
+}
+
+.flashcard-nav {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  align-items: center;
+}
+
+.card-btn {
+  background: transparent;
+  border: 1px solid rgba(139,94,60,0.4);
+  color: var(--ash);
+  padding: 10px 24px;
+  cursor: pointer;
+  font-family: 'Crimson Pro', serif;
+  font-size: 16px;
+  transition: all 0.2s;
+}
+.card-btn:hover { border-color: var(--gold); color: var(--sand); }
+
+.card-counter {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  color: var(--stone);
+}
+
+/* ===== RELIABILITY SPECTRUM ===== */
+.spectrum-section {
+  padding: 80px 24px;
+  background: rgba(0,0,0,0.2);
+}
+
+.spectrum-bar {
+  position: relative;
+  height: 12px;
+  background: linear-gradient(to right, rgba(224,90,58,0.3), rgba(212,160,23,0.5), rgba(74,94,58,0.6));
+  border-radius: 6px;
+  margin: 60px 0 80px;
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.spectrum-label-left {
+  position: absolute;
+  left: 0;
+  top: -28px;
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: #e05a3a;
+  letter-spacing: 2px;
+}
+.spectrum-label-right {
+  position: absolute;
+  right: 0;
+  top: -28px;
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--moss);
+  letter-spacing: 2px;
+}
+
+.spectrum-items {
+  display: flex;
+  justify-content: space-between;
+  max-width: 800px;
+  margin: 0 auto;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.spectrum-item {
+  flex: 1;
+  min-width: 120px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  padding: 16px 12px;
+  border: 1px solid rgba(139,94,60,0.2);
+  position: relative;
+}
+.spectrum-item:hover { border-color: var(--gold); }
+.spectrum-item.highlighted { border-color: var(--gold); background: rgba(212,160,23,0.08); }
+
+.spectrum-icon { font-size: 32px; margin-bottom: 10px; }
+.spectrum-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 15px;
+  color: var(--sand);
+  margin-bottom: 4px;
+}
+.spectrum-rank {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+.spectrum-popup {
+  display: none;
+  position: absolute;
+  bottom: 110%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--obsidian);
+  border: 1px solid rgba(212,160,23,0.3);
+  padding: 14px 18px;
+  font-size: 13px;
+  color: var(--ash);
+  line-height: 1.6;
+  width: 220px;
+  z-index: 10;
+  text-align: left;
+}
+.spectrum-item:hover .spectrum-popup { display: block; }
+
+/* ===== MEMORY HOOK ===== */
+.memory-section {
+  padding: 60px 24px;
+  text-align: center;
+}
+
+.memory-card {
+  max-width: 700px;
+  margin: 0 auto;
+  background: linear-gradient(135deg, rgba(212,160,23,0.08), rgba(196,98,45,0.05));
+  border: 1px solid rgba(212,160,23,0.2);
+  padding: 48px 40px;
+  position: relative;
+}
+
+.memory-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 20px;
+}
+
+.memory-acronym {
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  margin: 32px 0;
+  flex-wrap: wrap;
+}
+
+.acronym-letter {
+  text-align: center;
+  padding: 16px 20px;
+  border: 1px solid rgba(212,160,23,0.2);
+  cursor: pointer;
+  transition: all 0.3s;
+  min-width: 70px;
+}
+.acronym-letter:hover { background: rgba(212,160,23,0.1); border-color: var(--gold); }
+.acronym-letter.active { background: rgba(196,98,45,0.15); border-color: var(--terracotta); }
+
+.acronym-char {
+  font-family: 'Playfair Display', serif;
+  font-size: 42px;
+  font-weight: 900;
+  color: var(--terracotta);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.acronym-word {
+  font-size: 12px;
+  color: var(--ash);
+  font-style: italic;
+}
+
+.acronym-detail {
+  font-size: 16px;
+  color: var(--sand);
+  margin-top: 20px;
+  min-height: 50px;
+  line-height: 1.7;
+  transition: opacity 0.3s;
+}
+
+/* ===== FOOTER / XP SUMMARY ===== */
+.completion-section {
+  padding: 80px 24px;
+  text-align: center;
+  background: linear-gradient(to bottom, var(--deep-earth), var(--obsidian));
+  border-top: 1px solid rgba(139,94,60,0.3);
+}
+
+.xp-total {
+  font-family: 'Playfair Display', serif;
+  font-size: 64px;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.completion-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  color: var(--sand);
+  margin-bottom: 16px;
+}
+
+.badges {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 32px 0;
+}
+
+.badge {
+  padding: 10px 20px;
+  border: 1px solid rgba(212,160,23,0.3);
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--gold);
+  background: rgba(212,160,23,0.05);
+}
+
+/* ===== UTILITIES ===== */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.separator {
+  max-width: 900px;
+  margin: 0 auto;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(139,94,60,0.4), transparent);
+}
+
+.visible-once {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s, transform 0.7s;
+}
+.visible-once.in-view { opacity: 1; transform: none; }
+
+/* Confidence buttons */
+.confidence-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+.conf-btn {
+  flex: 1;
+  padding: 12px;
+  border: 1px solid rgba(139,94,60,0.3);
+  background: transparent;
+  cursor: pointer;
+  font-family: 'Crimson Pro', serif;
+  font-size: 15px;
+  color: var(--ash);
+  transition: all 0.2s;
+  min-width: 100px;
+}
+.conf-btn:hover { border-color: var(--gold); color: var(--sand); }
+.conf-btn.selected-conf { background: rgba(212,160,23,0.1); border-color: var(--gold); color: var(--sand); }
+
+</style>
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<nav class="nav">
+  <div class="nav-logo">Excavate · Learn · Master</div>
+  <div class="nav-progress">
+    <div class="nav-dot active" onclick="scrollToSection(0)" title="Introduction"></div>
+    <div class="nav-dot" onclick="scrollToSection(1)" title="Dig Layers"></div>
+    <div class="nav-dot" onclick="scrollToSection(2)" title="Survival Sim"></div>
+    <div class="nav-dot" onclick="scrollToSection(3)" title="Myth vs Reality"></div>
+    <div class="nav-dot" onclick="scrollToSection(4)" title="Compare"></div>
+    <div class="nav-dot" onclick="scrollToSection(5)" title="Reliability"></div>
+    <div class="nav-dot" onclick="scrollToSection(6)" title="Flashcards"></div>
+    <div class="nav-dot" onclick="scrollToSection(7)" title="Quiz"></div>
+    <div class="nav-dot" onclick="scrollToSection(8)" title="Memory Hook"></div>
+  </div>
+  <div class="xp-badge" id="xp-display">✦ 0 XP</div>
+</nav>
+
+<!-- SECTION 0: HERO / HOOK -->
+<section class="hero" id="sec-0">
+  <div class="hero-bg"></div>
+  <div class="strata-bg"></div>
+  <div style="position:relative;z-index:2">
+    <div class="hero-eyebrow">History · Class XII · UPSC Foundation</div>
+    <h1 class="hero-title">What Texts<br><em>Never</em> Tell You</h1>
+    <p class="hero-subtitle">A complete interactive guide to Archaeological Sources in Historical Reconstruction</p>
+    <div class="hook-card">
+      A king might be completely forgotten in every text, every scripture, every poem — but a single coin with his face proves he existed. That's the power of archaeology.
+    </div>
+    <button class="start-btn" onclick="startLearning()">Begin Excavation ↓</button>
+  </div>
+</section>
+
+<!-- SECTION 1: DIG LAYERS -->
+<section class="dig-site" id="sec-1">
+  <div class="dig-container">
+    <div class="section-label">Module 1 · The Stratigraphy Principle</div>
+    <h2 class="section-title" style="max-width:600px">Click Each Layer to Excavate</h2>
+    <p style="color:var(--ash);margin-bottom:40px;font-size:17px;max-width:600px">Just like real archaeology — deeper means older. Each layer reveals a different type of source evidence.</p>
+
+    <div id="dig-layers">
+
+      <div class="layer-wrapper">
+        <div class="layer layer-0" onclick="toggleLayer(0)">
+          <div class="layer-depth"><span>0m</span><span style="font-size:20px">▼</span></div>
+          <div class="layer-front">
+            <div class="layer-icon">🏗️</div>
+            <div class="layer-info">
+              <div class="layer-name">Surface — Modern Threats</div>
+              <div class="layer-hint">Modern construction, farming, natural disasters</div>
+            </div>
+            <div class="layer-arrow">▶</div>
+          </div>
+          <div class="layer-content">
+            <div class="layer-content-inner">
+              <strong>Constant threat to preservation:</strong> Modern construction, ploughing, floods, and urban expansion continuously destroy archaeological layers. This is why site protection laws matter — once a layer is disturbed, that information is lost <em>forever</em>. The enemy of history is sometimes progress itself.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layer-wrapper">
+        <div class="layer layer-1" onclick="toggleLayer(1)">
+          <div class="layer-depth"><span>2m</span><span style="font-size:20px">▼</span></div>
+          <div class="layer-front">
+            <div class="layer-icon">🪙</div>
+            <div class="layer-info">
+              <div class="layer-name">Layer 1 — Coins & Inscriptions</div>
+              <div class="layer-hint">Epigraphy and Numismatics — most reliable sources</div>
+            </div>
+            <div class="layer-arrow">▶</div>
+          </div>
+          <div class="layer-content">
+            <div class="layer-content-inner">
+              <strong>Epigraphy</strong> studies inscriptions on stone, metal, and terracotta. These are <em>contemporaneous</em> — written at the time, not recalled later — making them highly resistant to tampering.<br><br>
+              <strong>Numismatics</strong> studies coins for political chronologies, trade networks, and rulers who left no other record. Portrait coins are especially valuable — some kings are known <em>only</em> from their coins.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layer-wrapper">
+        <div class="layer layer-2" onclick="toggleLayer(2)">
+          <div class="layer-depth"><span>5m</span><span style="font-size:20px">▼</span></div>
+          <div class="layer-front">
+            <div class="layer-icon">🏺</div>
+            <div class="layer-info">
+              <div class="layer-name">Layer 2 — Pottery, Tools & Bones</div>
+              <div class="layer-hint">Everyday life, trade, diet, technology</div>
+            </div>
+            <div class="layer-arrow">▶</div>
+          </div>
+          <div class="layer-content">
+            <div class="layer-content-inner">
+              These are the <strong>anonymous history</strong> — they tell us about farmers, traders, and craftspeople that texts never mention. Pottery styles reveal trade networks. Animal bones reveal diet and agriculture. Stone tools reveal technology. These are things <em>no text discusses</em> because they were too ordinary for elite authors to notice.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layer-wrapper">
+        <div class="layer layer-3" onclick="toggleLayer(3)">
+          <div class="layer-depth"><span>12m</span><span style="font-size:20px">▼</span></div>
+          <div class="layer-front">
+            <div class="layer-icon">🔬</div>
+            <div class="layer-info">
+              <div class="layer-name">Layer 3 — Scientific Dating</div>
+              <div class="layer-hint">Radiocarbon, thermoluminescence, archaeobotany</div>
+            </div>
+            <div class="layer-arrow">▶</div>
+          </div>
+          <div class="layer-content">
+            <div class="layer-content-inner">
+              <strong>Radiocarbon dating</strong> measures decay of C-14 in organic material (wood, bone, seeds) to give absolute dates within decades.<br><br>
+              <strong>Thermoluminescence</strong> works on inorganic materials like pottery by measuring trapped electrons released since last firing.<br><br>
+              <strong>Archaeobotany & Palaeontology</strong> analyze charred seeds and animal bones to reconstruct ancient environments and food systems.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layer-wrapper">
+        <div class="layer layer-4" onclick="toggleLayer(4)">
+          <div class="layer-depth"><span>∞</span><span style="font-size:20px">▼</span></div>
+          <div class="layer-front">
+            <div class="layer-icon">⚡</div>
+            <div class="layer-info">
+              <div class="layer-name">Deepest Layer — Prehistory</div>
+              <div class="layer-hint">No texts. Only objects. The longest human story.</div>
+            </div>
+            <div class="layer-arrow">▶</div>
+          </div>
+          <div class="layer-content">
+            <div class="layer-content-inner">
+              <strong>Prehistory</strong> is the longest period of human existence — before writing was invented or before existing scripts were deciphered (like Indus Valley script). For this entire era, <em>only physical remains exist</em>. No texts. No records. Archaeology is the <em>only</em> window. This is why dismissing archaeology as "secondary" to texts is fundamentally wrong.
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <p style="margin-top:24px;font-family:'Space Mono',monospace;font-size:12px;color:var(--stone);text-align:center">TAP EACH LAYER TO REVEAL · LOWER = OLDER</p>
+  </div>
+</section>
+
+<!-- SECTION 2: SURVIVAL SIMULATION -->
+<section class="survival-section" id="sec-2">
+  <div style="max-width:900px;margin:0 auto;padding:0 24px">
+    <div class="section-label">Module 2 · The Survival Simulation</div>
+    <h2 class="section-title">Fast-forward 3,000 years.<br>What survives?</h2>
+    <p class="sim-instructions">Click each object from ancient times to see if it survived to reach archaeologists.</p>
+    <div class="sim-counter" id="sim-counter">Revealed: 0 / 8</div>
+  </div>
+  <div class="survival-grid">
+    <div class="survival-item" onclick="revealSurvival(this, true, 'Stone endures almost indefinitely. Stone tools from 3 million years ago still exist today.')">
+      <span class="item-emoji">🪨</span>
+      <div class="item-name">Stone Tool</div>
+      <div class="item-result"><div class="result-icon">✅</div>Survived! Stone endures almost indefinitely. Tools from 3M years ago exist.</div>
+    </div>
+    <div class="survival-item" onclick="revealSurvival(this, false, 'Wood decomposes quickly, especially in tropical India. Only waterlogged or charred wood survives.')">
+      <span class="item-emoji">🪵</span>
+      <div class="item-name">Wooden Furniture</div>
+      <div class="item-result"><div class="result-icon">❌</div>Decayed. Wood decomposes in tropical climates. Rarely preserved.</div>
+    </div>
+    <div class="survival-item" onclick="revealSurvival(this, true, 'Baked clay (terracotta) is extremely durable. Pottery shards are the most common find at any excavation.')">
+      <span class="item-emoji">🏺</span>
+      <div class="item-name">Pottery Shard</div>
+      <div class="item-result"><div class="result-icon">✅</div>Survived! Baked clay is the most common archaeological find anywhere.</div>
+    </div>
+    <div class="survival-item" onclick="revealSurvival(this, false, 'Cloth decomposes completely in most environments. Rare preservation only in extreme cold or dry desert conditions.')">
+      <span class="item-emoji">🧵</span>
+      <div class="item-name">Silk Cloth</div>
+      <div class="item-result"><div class="result-icon">❌</div>Gone. Textile decomposes fully in humid Indian conditions.</div>
+    </div>
+    <div class="survival-item" onclick="revealSurvival(this, true, 'Metal, especially gold and bronze, can survive millennia — though it is often melted down or stolen in hoards.')">
+      <span class="item-emoji">🪙</span>
+      <div class="item-name">Bronze Coin</div>
+      <div class="item-result"><div class="result-icon">✅</div>Survived! Metal endures for thousands of years if not disturbed.</div>
+    </div>
+    <div class="survival-item" onclick="revealSurvival(this, false, 'Leather decays rapidly in moist soil. Only freezing conditions like bog burials in Europe have preserved leather.')">
+      <span class="item-emoji">👡</span>
+      <div class="item-name">Leather Sandal</div>
+      <div class="item-result"><div class="result-icon">❌</div>Decayed. Organic materials like leather rarely survive in tropical climates.</div>
+    </div>
+    <div class="survival-item" onclick="revealSurvival(this, true, 'Seeds, if charred by fire, can survive thousands of years and reveal ancient agricultural practices.')">
+      <span class="item-emoji">🌾</span>
+      <div class="item-name">Charred Seeds</div>
+      <div class="item-result"><div class="result-icon">✅</div>Survived! Charring preserves seeds. Archaeobotanists analyze these for farming data.</div>
+    </div>
+    <div class="survival-item" onclick="revealSurvival(this, true, 'Inscribed stone pillars are among the most durable sources. Ashoka pillars still stand after 2,300 years.')">
+      <span class="item-emoji">🗿</span>
+      <div class="item-name">Stone Inscription</div>
+      <div class="item-result"><div class="result-icon">✅</div>Survived! Stone inscriptions are among the most reliable historical sources ever found.</div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3: MYTH VS REALITY -->
+<section class="myth-section" id="sec-3">
+  <div style="max-width:800px;margin:0 auto">
+    <div class="section-label">Module 3 · Busting the Myths</div>
+    <h2 class="section-title">Click to Reveal Reality</h2>
+    <p style="color:var(--ash);margin-bottom:40px;font-size:17px">Each card shows a common misconception. Click to see what archaeology actually reveals.</p>
+
+    <div class="myth-cards">
+      <div class="myth-card" onclick="revealMyth(this)">
+        <div class="myth-top">
+          <div class="myth-badge">MYTH ✗</div>
+          <div class="myth-text">"Ancient history is mostly learned from texts, scriptures, and literature."</div>
+        </div>
+        <div class="reality-bottom">
+          <div class="reality-inner">
+            <div class="reality-badge">REALITY ✓</div>
+            <div class="reality-text">For <em>most</em> of human history — prehistoric periods — no texts exist at all. Archaeology is literally the only source. Even where texts exist, they focus on elites and ignore the daily lives of most people.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="myth-card" onclick="revealMyth(this)">
+        <div class="myth-top">
+          <div class="myth-badge">MYTH ✗</div>
+          <div class="myth-text">"Inscriptions are less reliable because they were carved by biased rulers."</div>
+        </div>
+        <div class="reality-bottom">
+          <div class="reality-inner">
+            <div class="reality-badge">REALITY ✓</div>
+            <div class="reality-text">Inscriptions are actually considered <em>most reliable</em> precisely because they are contemporaneous documents — written at the time of events — and are physically resistant to later tampering unlike manuscripts that get copied and altered.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="myth-card" onclick="revealMyth(this)">
+        <div class="myth-top">
+          <div class="myth-badge">MYTH ✗</div>
+          <div class="myth-text">"Ancient texts tell us how ancient societies actually functioned."</div>
+        </div>
+        <div class="reality-bottom">
+          <div class="reality-inner">
+            <div class="reality-badge">REALITY ✓</div>
+            <div class="reality-text">Texts often describe an <em>idealized</em> social order — how society was supposed to work. Material evidence from excavations reveals actual behavior, which frequently contradicts the textual ideal. Ground reality vs official narrative — even 2000 years ago.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="myth-card" onclick="revealMyth(this)">
+        <div class="myth-top">
+          <div class="myth-badge">MYTH ✗</div>
+          <div class="myth-text">"If valuable objects are found, they must have been deliberately buried."</div>
+        </div>
+        <div class="reality-bottom">
+          <div class="reality-inner">
+            <div class="reality-badge">REALITY ✓</div>
+            <div class="reality-text">Most intact valuable items are found because they were <em>lost by accident</em> or intentionally hidden in hoards during danger. People typically only discarded broken or useless objects. Complete, valuable items found are usually from tragedy, not ritual.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="reveal-hint">↑ TAP EACH CARD TO FLIP THE MYTH</p>
+  </div>
+</section>
+
+<!-- SECTION 4: COMPARE -->
+<section class="compare-section" id="sec-4">
+  <div style="max-width:900px;margin:0 auto;padding:0 24px">
+    <div class="section-label">Module 4 · The Two Lenses of History</div>
+    <h2 class="section-title">Texts vs. Archaeology</h2>
+    <p style="color:var(--ash);margin-bottom:40px;font-size:17px;max-width:600px">Both are needed — but they tell different stories. Understanding where they agree and conflict is the historian's core skill.</p>
+  </div>
+  <div class="compare-grid">
+    <div class="compare-col compare-col-a">
+      <div class="compare-header">📜 Textual Sources</div>
+      <div class="compare-item"><div class="compare-dot">◆</div>Focus on kings, battles, dynasties — elite history</div>
+      <div class="compare-item"><div class="compare-dot">◆</div>Describe idealized social order (how things should be)</div>
+      <div class="compare-item"><div class="compare-dot">◆</div>Subject to copying errors, interpolation, bias over centuries</div>
+      <div class="compare-item"><div class="compare-dot">◆</div>Completely absent for prehistoric periods</div>
+      <div class="compare-item"><div class="compare-dot">◆</div>Give specific dates, names, narrative context</div>
+    </div>
+    <div class="compare-divider">⚖️</div>
+    <div class="compare-col compare-col-b">
+      <div class="compare-header">⛏️ Archaeological Sources</div>
+      <div class="compare-item"><div class="compare-dot">◆</div>Anonymous history — farmers, traders, craftspeople</div>
+      <div class="compare-item"><div class="compare-dot">◆</div>Reveal actual behavior (how things really were)</div>
+      <div class="compare-item"><div class="compare-dot">◆</div>Physical objects can't be "rewritten" — highly authentic</div>
+      <div class="compare-item"><div class="compare-dot">◆</div>The ONLY source for prehistoric periods</div>
+      <div class="compare-item"><div class="compare-dot">◆</div>Often lack names and narrative — need interpretation</div>
+    </div>
+  </div>
+  <p style="text-align:center;margin-top:32px;color:var(--ash);font-style:italic;font-size:17px;max-width:600px;margin-left:auto;margin-right:auto">
+    The best history integrates both — using each as a check on the other's blind spots.
+  </p>
+</section>
+
+<!-- SECTION 5: RELIABILITY SPECTRUM -->
+<section class="spectrum-section" id="sec-5">
+  <div style="max-width:900px;margin:0 auto;padding:0 24px">
+    <div class="section-label">Module 5 · Reliability Spectrum</div>
+    <h2 class="section-title">Hover to Learn — Order by Reliability</h2>
+    <p style="color:var(--ash);margin-bottom:0;font-size:17px">Hover over each source type to understand its reliability. A key skill for exams and critical thinking.</p>
+
+    <div class="spectrum-bar">
+      <div class="spectrum-label-left">LEAST RELIABLE</div>
+      <div class="spectrum-label-right">MOST RELIABLE</div>
+    </div>
+
+    <div class="spectrum-items">
+      <div class="spectrum-item" style="order:1">
+        <div class="spectrum-icon">📖</div>
+        <div class="spectrum-name">Oral Tradition</div>
+        <div class="spectrum-rank" style="color:#e05a3a">LEAST ↑</div>
+        <div class="spectrum-popup">Passed down verbally across generations. Subject to distortion, exaggeration, and cultural bias. Useful for social history but unreliable for precise facts.</div>
+      </div>
+      <div class="spectrum-item" style="order:2">
+        <div class="spectrum-icon">📜</div>
+        <div class="spectrum-name">Literary Texts</div>
+        <div class="spectrum-rank" style="color:#c47a3a">LOW–MED ↑</div>
+        <div class="spectrum-popup">Written long after events, subject to copying errors and interpolation. Often elite-focused and idealized. Valuable for cultural context, weaker for facts.</div>
+      </div>
+      <div class="spectrum-item" style="order:3">
+        <div class="spectrum-icon">🏺</div>
+        <div class="spectrum-name">Material Remains</div>
+        <div class="spectrum-rank" style="color:#d4a017">MEDIUM ↑</div>
+        <div class="spectrum-popup">Pottery, tools, architecture. Physical objects can't lie, but require interpretation. Excellent for understanding daily life, technology, trade patterns.</div>
+      </div>
+      <div class="spectrum-item" style="order:4">
+        <div class="spectrum-icon">🪙</div>
+        <div class="spectrum-name">Coins</div>
+        <div class="spectrum-rank" style="color:#8ca870">MED–HIGH ↑</div>
+        <div class="spectrum-popup">Contemporaneous records of rulers and economies. Coins issued by a king prove his existence even when no text mentions him. Portrait coins especially valuable.</div>
+      </div>
+      <div class="spectrum-item" style="order:5">
+        <div class="spectrum-icon">🗿</div>
+        <div class="spectrum-name">Inscriptions</div>
+        <div class="spectrum-rank" style="color:var(--moss)">MOST ↑</div>
+        <div class="spectrum-popup">Written at the time of events on durable stone or metal. Cannot be "re-copied" with errors. Directly resistant to later tampering. The gold standard of historical sources.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 6: FLASHCARDS -->
+<section class="flashcard-section" id="sec-6">
+  <div style="max-width:700px;margin:0 auto">
+    <div class="section-label">Module 6 · Flashcard Drill</div>
+    <h2 class="section-title">Flip to Test Yourself</h2>
+    <p style="color:var(--ash);margin-bottom:40px;font-size:17px">Click the card to reveal the answer. Rate your confidence to track mastery.</p>
+
+    <div class="flashcard-wrapper">
+      <div class="flashcard" id="flashcard" onclick="flipCard()">
+        <div class="flashcard-inner">
+          <div class="flashcard-face flashcard-front">
+            <div class="card-side-label">QUESTION</div>
+            <div class="card-question" id="card-q">Loading...</div>
+            <div class="card-flip-hint">CLICK TO REVEAL ANSWER</div>
+          </div>
+          <div class="flashcard-face flashcard-back">
+            <div class="card-side-label">ANSWER</div>
+            <div class="card-answer" id="card-a">Loading...</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="confidence-row" id="conf-row" style="display:none">
+        <button class="conf-btn" onclick="rateCard(1)">😕 Guessing</button>
+        <button class="conf-btn" onclick="rateCard(2)">🤔 Sort of</button>
+        <button class="conf-btn" onclick="rateCard(3)">✅ I know this!</button>
+      </div>
+
+      <div class="flashcard-nav" style="margin-top:24px">
+        <button class="card-btn" onclick="prevCard()">← Previous</button>
+        <div class="card-counter" id="card-counter">1 / 6</div>
+        <button class="card-btn" onclick="nextCard()">Next →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 7: QUIZ -->
+<section class="quiz-section" id="sec-7">
+  <div class="quiz-container">
+    <div class="section-label">Module 7 · Test Your Mastery</div>
+    <h2 class="section-title" style="margin-bottom:32px">5-Question Challenge</h2>
+
+    <div class="quiz-progress-bar">
+      <div class="quiz-progress-fill" id="quiz-progress" style="width:0%"></div>
+    </div>
+
+    <!-- Q1 -->
+    <div class="quiz-card active" id="q1">
+      <div class="quiz-meta">
+        <div class="quiz-num">QUESTION 1 OF 5</div>
+        <div class="quiz-type">CONCEPTUAL</div>
+      </div>
+      <div class="quiz-question">Why are inscriptions considered more reliable than literary texts for historical reconstruction?</div>
+      <div class="quiz-options">
+        <button class="quiz-option" onclick="answerQ('q1', this, false)"><span class="option-letter">A</span>They were written by more educated scholars</button>
+        <button class="quiz-option" onclick="answerQ('q1', this, true)"><span class="option-letter">B</span>They are contemporaneous and physically resistant to later tampering</button>
+        <button class="quiz-option" onclick="answerQ('q1', this, false)"><span class="option-letter">C</span>They contain more detailed narratives</button>
+        <button class="quiz-option" onclick="answerQ('q1', this, false)"><span class="option-letter">D</span>Rulers never lied in inscriptions</button>
+      </div>
+      <div class="quiz-explanation" id="exp-q1">
+        <strong>✓ Correct!</strong> Inscriptions are <em>contemporaneous</em> — created at the time of the event — and engraved on durable stone or metal, making them physically impossible to "re-copy" with errors or alterations the way manuscripts can be changed over centuries.
+      </div>
+      <button class="quiz-next" id="next-q1" onclick="nextQ(1)">Next Question →</button>
+    </div>
+
+    <!-- Q2 -->
+    <div class="quiz-card" id="q2">
+      <div class="quiz-meta">
+        <div class="quiz-num">QUESTION 2 OF 5</div>
+        <div class="quiz-type">APPLICATION</div>
+      </div>
+      <div class="quiz-question">A historian finds a region where no text mentions any local ruler, but several coins with a king's portrait are unearthed. What can be concluded?</div>
+      <div class="quiz-options">
+        <button class="quiz-option" onclick="answerQ('q2', this, false)"><span class="option-letter">A</span>The coins are forgeries and cannot be used as evidence</button>
+        <button class="quiz-option" onclick="answerQ('q2', this, false)"><span class="option-letter">B</span>The region had no ruler during that period</button>
+        <button class="quiz-option" onclick="answerQ('q2', this, true)"><span class="option-letter">C</span>The king's existence is proven by the coins even without textual evidence</button>
+        <button class="quiz-option" onclick="answerQ('q2', this, false)"><span class="option-letter">D</span>The texts about that king have been lost</button>
+      </div>
+      <div class="quiz-explanation" id="exp-q2">
+        <strong>✓ Correct!</strong> This is the core power of Numismatics. Coins are physical, datable evidence. Some rulers are known <em>exclusively</em> through their coinage — the absence of textual mention doesn't disprove existence when material evidence confirms it.
+      </div>
+      <button class="quiz-next" id="next-q2" onclick="nextQ(2)">Next Question →</button>
+    </div>
+
+    <!-- Q3 -->
+    <div class="quiz-card" id="q3">
+      <div class="quiz-meta">
+        <div class="quiz-num">QUESTION 3 OF 5</div>
+        <div class="quiz-type">ANALYSIS</div>
+      </div>
+      <div class="quiz-question">An ancient text describes a strictly vegetarian society. Excavations at the same site reveal large quantities of animal bones. What does this demonstrate?</div>
+      <div class="quiz-options">
+        <button class="quiz-option" onclick="answerQ('q3', this, false)"><span class="option-letter">A</span>The excavation results are incorrect</button>
+        <button class="quiz-option" onclick="answerQ('q3', this, false)"><span class="option-letter">B</span>Texts are always more reliable than physical evidence</button>
+        <button class="quiz-option" onclick="answerQ('q3', this, true)"><span class="option-letter">C</span>Texts often project an idealized order; material remains reveal actual behavior</button>
+        <button class="quiz-option" onclick="answerQ('q3', this, false)"><span class="option-letter">D</span>The society changed over time to become vegetarian</button>
+      </div>
+      <div class="quiz-explanation" id="exp-q3">
+        <strong>✓ Correct!</strong> This is one of archaeology's most important roles — acting as a <em>corrective</em> to textual idealization. Literary sources describe how societies imagined themselves or aspired to be. Physical remains show what actually happened on the ground.
+      </div>
+      <button class="quiz-next" id="next-q3" onclick="nextQ(3)">Next Question →</button>
+    </div>
+
+    <!-- Q4 -->
+    <div class="quiz-card" id="q4">
+      <div class="quiz-meta">
+        <div class="quiz-num">QUESTION 4 OF 5</div>
+        <div class="quiz-type">FACTUAL</div>
+      </div>
+      <div class="quiz-question">Which scientific method is used to determine the age of organic materials like wood, bones, and seeds?</div>
+      <div class="quiz-options">
+        <button class="quiz-option" onclick="answerQ('q4', this, false)"><span class="option-letter">A</span>Thermoluminescence</button>
+        <button class="quiz-option" onclick="answerQ('q4', this, true)"><span class="option-letter">B</span>Radiocarbon dating</button>
+        <button class="quiz-option" onclick="answerQ('q4', this, false)"><span class="option-letter">C</span>Stratigraphy</button>
+        <button class="quiz-option" onclick="answerQ('q4', this, false)"><span class="option-letter">D</span>Ethno-archaeology</button>
+      </div>
+      <div class="quiz-explanation" id="exp-q4">
+        <strong>✓ Correct!</strong> Radiocarbon dating measures the decay of Carbon-14 isotopes in <em>organic</em> materials. Thermoluminescence works on <em>inorganic</em> materials like pottery. Stratigraphy gives <em>relative</em> dates (older/newer), not absolute dates.
+      </div>
+      <button class="quiz-next" id="next-q4" onclick="nextQ(4)">Next Question →</button>
+    </div>
+
+    <!-- Q5 -->
+    <div class="quiz-card" id="q5">
+      <div class="quiz-meta">
+        <div class="quiz-num">QUESTION 5 OF 5</div>
+        <div class="quiz-type">CRITICAL THINKING</div>
+      </div>
+      <div class="quiz-question">Why is intact, complete valuable artefacts rarely found at excavation sites?</div>
+      <div class="quiz-options">
+        <button class="quiz-option" onclick="answerQ('q5', this, false)"><span class="option-letter">A</span>Valuable objects were always buried with the dead</button>
+        <button class="quiz-option" onclick="answerQ('q5', this, false)"><span class="option-letter">B</span>Ancient people used only disposable objects</button>
+        <button class="quiz-option" onclick="answerQ('q5', this, true)"><span class="option-letter">C</span>People only discarded broken items; intact ones were lost or intentionally hidden</button>
+        <button class="quiz-option" onclick="answerQ('q5', this, false)"><span class="option-letter">D</span>Museums have removed all valuable artefacts before excavation reports</button>
+      </div>
+      <div class="quiz-explanation" id="exp-q5">
+        <strong>✓ Correct!</strong> The archaeological record reflects human behavior: people discard what is useless or broken. Complete items in excavations are usually accidental losses or deliberately hidden hoards — like someone buried their gold during an invasion and never returned to retrieve it.
+      </div>
+      <button class="quiz-next" id="next-q5" onclick="showScore()">See My Score →</button>
+    </div>
+
+    <!-- SCORE -->
+    <div class="quiz-score" id="quiz-score">
+      <div class="score-number" id="score-display">0/5</div>
+      <div class="score-msg" id="score-msg">Loading...</div>
+      <div class="score-detail" id="score-detail">Loading...</div>
+      <button class="restart-btn" onclick="restartQuiz()">Retake Quiz</button>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 8: MEMORY HOOK / ACRONYM -->
+<section class="memory-section" id="sec-8">
+  <div class="section-label" style="text-align:center">Module 8 · Memory Technique</div>
+  <h2 class="section-title" style="text-align:center;margin-bottom:8px">The SITES Acronym</h2>
+  <p style="text-align:center;color:var(--ash);margin-bottom:40px;font-size:17px">Click each letter to recall the 5 core elements of archaeological study</p>
+
+  <div class="memory-card">
+    <div class="memory-label">✦ MEMORY HOOK ✦</div>
+    <p style="color:var(--ash);font-size:17px;margin-bottom:8px">Every good archaeologist remembers</p>
+    <div class="memory-acronym">
+      <div class="acronym-letter" onclick="activateAcronym(0)">
+        <div class="acronym-char">S</div>
+        <div class="acronym-word">Stratigraphy</div>
+      </div>
+      <div class="acronym-letter" onclick="activateAcronym(1)">
+        <div class="acronym-char">I</div>
+        <div class="acronym-word">Inscriptions</div>
+      </div>
+      <div class="acronym-letter" onclick="activateAcronym(2)">
+        <div class="acronym-char">T</div>
+        <div class="acronym-word">Tools & Dating</div>
+      </div>
+      <div class="acronym-letter" onclick="activateAcronym(3)">
+        <div class="acronym-char">E</div>
+        <div class="acronym-word">Ethno-arch.</div>
+      </div>
+      <div class="acronym-letter" onclick="activateAcronym(4)">
+        <div class="acronym-char">S</div>
+        <div class="acronym-word">Sources (Coins)</div>
+      </div>
+    </div>
+    <div class="acronym-detail" id="acronym-detail">
+      👆 Click any letter above to recall what it stands for
+    </div>
+  </div>
+</section>
+
+<!-- COMPLETION -->
+<section class="completion-section" id="completion">
+  <div class="section-label" style="margin-bottom:16px">🏆 Topic Complete</div>
+  <div class="xp-total" id="final-xp">0 XP</div>
+  <h2 class="completion-title">Archaeological Sources — Mastered</h2>
+  <p style="color:var(--ash);font-size:18px;max-width:500px;margin:0 auto 32px">You've excavated all 8 modules. You understand what texts cannot tell us — and why that matters.</p>
+  <div class="badges">
+    <div class="badge">🪨 STRATIGRAPHIST</div>
+    <div class="badge">🪙 NUMISMATIST</div>
+    <div class="badge">🔬 DATING EXPERT</div>
+    <div class="badge">📜 MYTH BUSTER</div>
+    <div class="badge">⚡ PREHISTORY AWARE</div>
+  </div>
+  <p style="color:var(--stone);font-size:14px;font-family:'Space Mono',monospace;letter-spacing:2px;margin-top:24px">REVIEW IN 3 DAYS FOR OPTIMAL RETENTION</p>
+</section>
+
+<script>
+// ===== STATE =====
+let xp = 0;
+let layersOpened = new Set();
+let survivalRevealed = 0;
+let mythsRevealed = 0;
+let currentCard = 0;
+let cardFlipped = false;
+let quizScore = 0;
+let quizAnswered = new Set();
+let sections = ['sec-0','sec-1','sec-2','sec-3','sec-4','sec-5','sec-6','sec-7','sec-8'];
+
+const flashcards = [
+  {
+    q: "What makes epigraphy one of the most reliable methods of historical reconstruction?",
+    a: "Inscriptions are contemporaneous documents — created at the time of events — engraved on durable stone or metal, making them physically resistant to later tampering or interpolation unlike manuscripts."
+  },
+  {
+    q: "What unique role does archaeology play that no other historical source can fulfill?",
+    a: "Archaeology is the sole window into prehistory — the longest span of human existence — and into periods where writing systems existed but remain undeciphered, like the Indus Valley script."
+  },
+  {
+    q: "How does Thermoluminescence differ from Radiocarbon dating?",
+    a: "Radiocarbon dating works on organic materials (wood, bone, seeds) by measuring C-14 decay. Thermoluminescence works on inorganic materials like pottery by measuring trapped electrons released since last firing."
+  },
+  {
+    q: "What is Ethno-archaeology and how does it help historians?",
+    a: "Ethno-archaeology studies practices of living communities to interpret behavior and material remains of ancient populations — using present human behavior as a lens to understand the past."
+  },
+  {
+    q: "Why is the archaeological record inherently incomplete?",
+    a: "Survival depends on material type and environment. Organic materials (wood, cloth, leather) decompose quickly in tropical climates. Only inorganic items like stone, baked clay, and metal typically endure."
+  },
+  {
+    q: "What does it mean that texts project an 'idealized social order'?",
+    a: "Literary sources describe how society was supposed to function — the ideal. Material remains reveal actual behavior, which frequently contradicts textual ideals. Archaeology corrects elite-focused literary imagination."
+  }
+];
+
+// ===== XP SYSTEM =====
+function addXP(points) {
+  xp += points;
+  document.getElementById('xp-display').textContent = `✦ ${xp} XP`;
+  document.getElementById('final-xp').textContent = `${xp} XP`;
+}
+
+// ===== NAVIGATION =====
+function scrollToSection(i) {
+  document.getElementById(sections[i]).scrollIntoView({ behavior: 'smooth' });
+}
+
+function startLearning() {
+  document.getElementById('sec-1').scrollIntoView({ behavior: 'smooth' });
+  addXP(10);
+}
+
+// Update nav dots on scroll
+window.addEventListener('scroll', () => {
+  sections.forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const dot = document.querySelectorAll('.nav-dot')[i];
+    if (dot) {
+      if (rect.top < window.innerHeight * 0.5 && rect.bottom > 0) {
+        document.querySelectorAll('.nav-dot').forEach(d => d.classList.remove('active'));
+        dot.classList.add('active');
+      }
+    }
+  });
+});
+
+// ===== DIG LAYERS =====
+function toggleLayer(i) {
+  const layers = document.querySelectorAll('.layer');
+  const layer = layers[i];
+  const isOpen = layer.classList.contains('open');
+  layer.classList.toggle('open');
+  if (!isOpen && !layersOpened.has(i)) {
+    layersOpened.add(i);
+    addXP(15);
+    if (layersOpened.size === 5) addXP(25); // bonus for all
+  }
+}
+
+// ===== SURVIVAL SIM =====
+function revealSurvival(el, survived, text) {
+  if (el.classList.contains('revealed-yes') || el.classList.contains('revealed-no')) return;
+  el.classList.add(survived ? 'revealed-yes' : 'revealed-no');
+  survivalRevealed++;
+  document.getElementById('sim-counter').textContent = `Revealed: ${survivalRevealed} / 8`;
+  addXP(8);
+  if (survivalRevealed === 8) addXP(20);
+}
+
+// ===== MYTH VS REALITY =====
+function revealMyth(el) {
+  if (el.classList.contains('revealed')) return;
+  el.classList.add('revealed');
+  mythsRevealed++;
+  addXP(12);
+  if (mythsRevealed === 4) addXP(20);
+}
+
+// ===== FLASHCARDS =====
+function updateCard() {
+  const card = flashcards[currentCard];
+  document.getElementById('card-q').textContent = card.q;
+  document.getElementById('card-a').textContent = card.a;
+  document.getElementById('card-counter').textContent = `${currentCard + 1} / ${flashcards.length}`;
+  document.getElementById('flashcard').classList.remove('flipped');
+  document.getElementById('conf-row').style.display = 'none';
+  cardFlipped = false;
+}
+
+function flipCard() {
+  const fc = document.getElementById('flashcard');
+  fc.classList.toggle('flipped');
+  cardFlipped = !cardFlipped;
+  if (cardFlipped) {
+    document.getElementById('conf-row').style.display = 'flex';
+    addXP(5);
+  } else {
+    document.getElementById('conf-row').style.display = 'none';
+  }
+}
+
+function rateCard(level) {
+  const btns = document.querySelectorAll('.conf-btn');
+  btns.forEach(b => b.classList.remove('selected-conf'));
+  btns[level - 1].classList.add('selected-conf');
+  addXP(level * 3);
+}
+
+function nextCard() {
+  currentCard = (currentCard + 1) % flashcards.length;
+  updateCard();
+}
+
+function prevCard() {
+  currentCard = (currentCard - 1 + flashcards.length) % flashcards.length;
+  updateCard();
+}
+
+// ===== QUIZ =====
+function answerQ(qid, btn, correct) {
+  if (quizAnswered.has(qid)) return;
+  quizAnswered.add(qid);
+
+  const card = document.getElementById(qid);
+  const opts = card.querySelectorAll('.quiz-option');
+  opts.forEach(o => { o.classList.add('disabled'); o.onclick = null; });
+
+  if (correct) {
+    btn.classList.add('correct');
+    quizScore++;
+    addXP(20);
+  } else {
+    btn.classList.add('wrong');
+    // highlight correct
+    opts.forEach(o => {
+      if (o.textContent.includes(getCorrectText(qid))) o.classList.add('correct');
+    });
+  }
+
+  document.getElementById('exp-' + qid).classList.add('show');
+  document.getElementById('next-' + qid).classList.add('show');
+
+  const progress = (quizAnswered.size / 5) * 100;
+  document.getElementById('quiz-progress').style.width = progress + '%';
+}
+
+function getCorrectText(qid) {
+  const map = {
+    q1: 'contemporaneous', q2: 'proven by the coins', q3: 'idealized order',
+    q4: 'Radiocarbon', q5: 'broken items'
+  };
+  return map[qid] || '';
+}
+
+function nextQ(num) {
+  document.getElementById('q' + num).classList.remove('active');
+  document.getElementById('q' + (num + 1)).classList.add('active');
+}
+
+function showScore() {
+  document.getElementById('q5').classList.remove('active');
+  const scoreEl = document.getElementById('quiz-score');
+  scoreEl.classList.add('show');
+  document.getElementById('score-display').textContent = `${quizScore}/5`;
+
+  const msgs = [
+    ['Keep Digging...', 'Review the content and try again. Every expert started here.'],
+    ['Getting Warmer!', 'You have the foundations. Review the sections you missed.'],
+    ['Solid Grasp!', 'You understand the core concepts. One more pass for perfection.'],
+    ['Excellent Work!', 'Strong understanding across all modules. You are exam-ready.'],
+    ['Outstanding! 🏆', 'Perfect score! You have mastered archaeological sources completely.'],
+    ['Outstanding! 🏆', 'Perfect score! You have mastered archaeological sources completely.'],
+  ];
+  const [msg, detail] = msgs[Math.min(quizScore, 5)];
+  document.getElementById('score-msg').textContent = msg;
+  document.getElementById('score-detail').textContent = detail;
+
+  if (quizScore === 5) addXP(50);
+}
+
+function restartQuiz() {
+  quizScore = 0;
+  quizAnswered.clear();
+  ['q1','q2','q3','q4','q5'].forEach(id => {
+    const card = document.getElementById(id);
+    card.classList.remove('active');
+    card.querySelectorAll('.quiz-option').forEach(o => {
+      o.classList.remove('correct','wrong','disabled');
+    });
+    card.querySelectorAll('.quiz-explanation').forEach(e => e.classList.remove('show'));
+    card.querySelectorAll('.quiz-next').forEach(n => n.classList.remove('show'));
+  });
+  document.getElementById('quiz-score').classList.remove('show');
+  document.getElementById('quiz-progress').style.width = '0%';
+  document.getElementById('q1').classList.add('active');
+
+  // Re-attach handlers
+  document.querySelector('#q1 .quiz-option:nth-child(1)').onclick = function(){ answerQ('q1',this,false); };
+  document.querySelector('#q1 .quiz-option:nth-child(2)').onclick = function(){ answerQ('q1',this,true); };
+  document.querySelector('#q1 .quiz-option:nth-child(3)').onclick = function(){ answerQ('q1',this,false); };
+  document.querySelector('#q1 .quiz-option:nth-child(4)').onclick = function(){ answerQ('q1',this,false); };
+}
+
+// ===== ACRONYM =====
+const acronymDetails = [
+  "🪨 <strong>Stratigraphy</strong> — The principle that lower layers are older. Excavation reveals time through depth. The foundation of all field archaeology.",
+  "🗿 <strong>Inscriptions (Epigraphy)</strong> — Engraved on stone/metal. Contemporaneous, tamper-resistant, most reliable for political and administrative history.",
+  "🔬 <strong>Tools & Scientific Dating</strong> — Radiocarbon for organics, Thermoluminescence for pottery, Archaeobotany for seeds. Science turns objects into timelines.",
+  "🏘️ <strong>Ethno-archaeology</strong> — Studying living communities to interpret ancient behavior. The present as a key to the past.",
+  "🪙 <strong>Sources: Numismatics</strong> — Coins as proof of rulers, economies, and trade networks. Some kings exist only in their coins."
+];
+
+function activateAcronym(i) {
+  document.querySelectorAll('.acronym-letter').forEach((l, j) => {
+    l.classList.toggle('active', i === j);
+  });
+  document.getElementById('acronym-detail').innerHTML = acronymDetails[i];
+  addXP(5);
+}
+
+// ===== INIT =====
+updateCard();
+
+// Intersection observer for entrance animations
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('in-view');
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.visible-once').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

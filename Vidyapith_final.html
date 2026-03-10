@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Vidyapath — Learn. Conquer. Repeat.</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&family=Caveat:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#090d13;--s1:#111520;--s2:#181e2d;--s3:#1e2638;
+  --b1:rgba(255,255,255,0.06);--b2:rgba(255,255,255,0.11);
+  --tx:#e8eaf2;--mu:#6b7385;--fa:#242d44;
+  --ac:#4f8ef7;--ac2:#7c3aed;
+  --go:#f0a429;--gr:#10b981;--re:#ef4444;--or:#f97316;--cy:#06c8d4;--pk:#ec4899;
+  --hi:#c97c3a;--ge:#2d9a6b;--po:#5b72d9;--ec:#d95b9a;--sc:#06a8c4;--en:#6abf4b;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 60% 40% at 10% 0%,rgba(79,142,247,0.05),transparent),radial-gradient(ellipse 50% 35% at 90% 100%,rgba(124,58,237,0.04),transparent);pointer-events:none;z-index:0;}
+
+/* ── SIDEBAR ── */
+.sb{position:fixed;left:0;top:0;bottom:0;width:220px;background:var(--s1);border-right:1px solid var(--b1);display:flex;flex-direction:column;z-index:200;}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:9px;}
+.sb-mark{width:31px;height:31px;background:linear-gradient(135deg,var(--ac),var(--ac2));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.sb-name{font-family:'Libre Baskerville',serif;font-size:1.1rem;font-weight:700;background:linear-gradient(135deg,#e8eaf2,#9ba8c4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.sb-sub{font-size:0.55rem;color:var(--mu);letter-spacing:2px;text-transform:uppercase;font-family:'JetBrains Mono',monospace;display:block;margin-top:1px;}
+.sb-user{padding:11px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--b1);}
+.sb-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));display:flex;align-items:center;justify-content:center;font-size:0.68rem;font-weight:700;color:white;flex-shrink:0;}
+.sb-uname{font-size:0.78rem;font-weight:600;}
+.sb-ulv{font-size:0.6rem;color:var(--go);font-family:'JetBrains Mono',monospace;}
+.sb-nav{padding:8px 6px;flex:1;overflow-y:auto;scrollbar-width:none;}
+.sb-nav::-webkit-scrollbar{display:none;}
+.sb-sec{font-size:0.53rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--fa);padding:7px 8px 3px;font-family:'JetBrains Mono',monospace;}
+.sb-item{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:7px;cursor:pointer;transition:all 0.16s;font-size:0.77rem;color:var(--mu);margin-bottom:1px;border:1px solid transparent;}
+.sb-item:hover{background:var(--s2);color:var(--tx);}
+.sb-item.active{background:rgba(79,142,247,0.1);color:var(--ac);border-color:rgba(79,142,247,0.18);}
+.sb-ic{font-size:0.88rem;width:16px;text-align:center;flex-shrink:0;}
+.sb-badge{margin-left:auto;background:var(--ac);color:white;font-size:0.54rem;padding:1px 5px;border-radius:99px;font-family:'JetBrains Mono',monospace;}
+.sb-streak{margin:8px;background:linear-gradient(135deg,rgba(240,164,41,0.09),rgba(249,115,22,0.05));border:1px solid rgba(240,164,41,0.16);border-radius:10px;padding:11px 13px;}
+.sb-sn{font-family:'Libre Baskerville',serif;font-size:1.6rem;font-weight:700;color:var(--go);line-height:1;}
+.sb-sl{font-size:0.64rem;color:var(--mu);margin-top:1px;}
+.sb-days{display:flex;gap:2px;margin-top:7px;}
+.sday{width:20px;height:20px;border-radius:4px;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:0.54rem;color:var(--mu);font-family:'JetBrains Mono',monospace;}
+.sday.done{background:rgba(240,164,41,0.17);color:var(--go);}
+.sday.today{background:var(--go);color:var(--bg);font-weight:700;}
+
+/* ── LAYOUT ── */
+.main{margin-left:220px;min-height:100vh;position:relative;z-index:1;}
+.page{display:none;}
+.page.active{display:block;animation:pgIn 0.28s ease both;}
+@keyframes pgIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── TOPBAR ── */
+.topbar{position:sticky;top:0;z-index:100;background:rgba(9,13,19,0.94);backdrop-filter:blur(20px);border-bottom:1px solid var(--b1);padding:10px 24px;display:flex;align-items:center;gap:11px;}
+.tb-title{font-family:'Libre Baskerville',serif;font-size:0.92rem;font-style:italic;flex:1;}
+.srch{position:relative;}
+.srch input{background:var(--s2);border:1px solid var(--b2);color:var(--tx);padding:6px 10px 6px 28px;border-radius:7px;font-size:0.76rem;width:180px;font-family:'Sora',sans-serif;outline:none;transition:all 0.18s;}
+.srch input:focus{border-color:var(--ac);width:210px;}
+.srch-ic{position:absolute;left:8px;top:50%;transform:translateY(-50%);color:var(--mu);font-size:0.78rem;}
+.tb-stat{text-align:right;}
+.tb-num{font-family:'JetBrains Mono',monospace;font-size:0.88rem;font-weight:600;display:block;}
+.tb-lbl{font-size:0.56rem;color:var(--mu);letter-spacing:1px;text-transform:uppercase;}
+.tb-btn{padding:6px 13px;border-radius:7px;border:1px solid var(--b2);background:transparent;color:var(--mu);font-family:'Sora',sans-serif;font-size:0.74rem;cursor:pointer;transition:all 0.16s;}
+.tb-btn:hover{background:var(--s2);color:var(--tx);}
+
+/* ── SHARED ── */
+.card{background:var(--s1);border:1px solid var(--b1);border-radius:12px;}
+.content{padding:20px 24px 60px;}
+.btn{padding:7px 16px;border-radius:7px;font-family:'Sora',sans-serif;font-weight:600;font-size:0.77rem;cursor:pointer;transition:all 0.16s;border:none;}
+.btn-p{background:linear-gradient(135deg,var(--ac),var(--ac2));color:white;}
+.btn-p:hover{opacity:0.86;transform:translateY(-1px);}
+.btn-g{background:transparent;border:1px solid var(--b2);color:var(--mu);}
+.btn-g:hover{background:var(--s2);color:var(--tx);}
+.btn-sm{padding:4px 11px;font-size:0.71rem;}
+.tag{display:inline-flex;align-items:center;font-family:'JetBrains Mono',monospace;font-size:0.58rem;letter-spacing:0.6px;padding:2px 7px;border-radius:4px;text-transform:uppercase;}
+.t-hi{background:rgba(201,124,58,0.1);color:var(--hi);border:1px solid rgba(201,124,58,0.25);}
+.t-ge{background:rgba(45,154,107,0.1);color:var(--ge);border:1px solid rgba(45,154,107,0.25);}
+.t-po{background:rgba(91,114,217,0.1);color:var(--po);border:1px solid rgba(91,114,217,0.25);}
+.t-ec{background:rgba(217,91,154,0.1);color:var(--ec);border:1px solid rgba(217,91,154,0.25);}
+.t-hot{background:rgba(239,68,68,0.09);color:var(--re);border:1px solid rgba(239,68,68,0.2);}
+.t-new{background:rgba(79,142,247,0.1);color:var(--ac);border:1px solid rgba(79,142,247,0.22);}
+.t-done{background:rgba(16,185,129,0.09);color:var(--gr);border:1px solid rgba(16,185,129,0.2);}
+.t-pyq{background:rgba(236,72,153,0.09);color:var(--pk);border:1px solid rgba(236,72,153,0.2);}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.sh-t{font-family:'Libre Baskerville',serif;font-size:0.94rem;}
+.sh-l{font-size:0.7rem;color:var(--ac);cursor:pointer;opacity:0.8;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:18px;right:18px;background:var(--s2);border:1px solid var(--b2);color:var(--tx);padding:9px 14px;border-radius:8px;font-size:0.78rem;font-weight:500;transform:translateY(50px);opacity:0;transition:all 0.26s cubic-bezier(.4,0,.2,1);z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,0.36);}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* ── MODAL ── */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,0.74);backdrop-filter:blur(8px);z-index:300;display:none;align-items:center;justify-content:center;}
+.modal-ov.open{display:flex;animation:fi 0.2s ease;}
+.modal{background:var(--s1);border:1px solid var(--b2);border-radius:14px;padding:24px;width:min(92vw,480px);max-height:82vh;overflow-y:auto;}
+.modal-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.modal-tit{font-family:'Libre Baskerville',serif;font-size:1.1rem;line-height:1.3;}
+.modal-x{background:var(--s2);border:none;color:var(--mu);width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:0.88rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.16s;}
+.modal-x:hover{color:var(--tx);}
+
+@keyframes fi{from{opacity:0}to{opacity:1}}
+@keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+@keyframes bounce{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.9)}}
+@keyframes sc2{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:scale(1)}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sb">
+  <div class="sb-logo">
+    <div class="sb-mark">📚</div>
+    <div><div class="sb-name">Vidyapath</div><span class="sb-sub">UPSC · SSC · Banking</span></div>
+  </div>
+  <div class="sb-user">
+    <div class="sb-av">RK</div>
+    <div><div class="sb-uname">Ravi Kumar</div><div class="sb-ulv">⚡ Level 12 · Scholar</div></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-sec">Main</div>
+    <div class="sb-item active" onclick="goPage('dash',this)"><span class="sb-ic">🏠</span>Dashboard</div>
+    <div class="sb-item" onclick="goPage('learn',this)"><span class="sb-ic">🏛️</span>Learn Now<span class="sb-badge">Live</span></div>
+    <div class="sb-item" onclick="goPage('mock',this)"><span class="sb-ic">📝</span>Mock Tests</div>
+    <div class="sb-item" onclick="goPage('analytics',this)"><span class="sb-ic">📊</span>Analytics</div>
+    <div class="sb-sec">Tools</div>
+    <div class="sb-item" onclick="goPage('ai',this)"><span class="sb-ic">🤖</span>AI Tutor</div>
+    <div class="sb-item" onclick="goPage('pipeline',this)"><span class="sb-ic">⚙️</span>Pipeline</div>
+    <div class="sb-item" onclick="toast('Bookmarks coming soon!')"><span class="sb-ic">🔖</span>Bookmarks</div>
+  </nav>
+  <div class="sb-streak">
+    <div><div class="sb-sn">🔥 18</div><div class="sb-sl">Day Streak</div></div>
+    <div class="sb-days">
+      <div class="sday done">M</div><div class="sday done">T</div><div class="sday done">W</div>
+      <div class="sday done">T</div><div class="sday done">F</div><div class="sday today">S</div><div class="sday">S</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN WRAPPER -->
+<main class="main">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="tb-title" id="pgTitle">Good morning, Ravi 👋</div>
+  <div class="srch"><span class="srch-ic">🔍</span><input placeholder="Search topics…" oninput="filterTopics(this.value)"></div>
+  <div class="tb-stat"><span class="tb-num" style="color:var(--go)" id="xpNum">4,820</span><span class="tb-lbl">Total XP</span></div>
+  <div class="tb-stat"><span class="tb-num" style="color:var(--or)">18🔥</span><span class="tb-lbl">Streak</span></div>
+  <button class="tb-btn" onclick="goPage('learn',document.querySelectorAll('.sb-item')[1])">📖 Study Now</button>
+</div>
+<!-- ═══════════════════════════════════════════
+     DASHBOARD PAGE
+═══════════════════════════════════════════ -->
+<div class="page active" id="page-dash">
+<style>
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px;}
+.sc{background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:14px 16px;}
+.sc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.sc-ic{font-size:1.1rem;}
+.sc-tr{font-size:0.63rem;font-family:'JetBrains Mono',monospace;padding:2px 5px;border-radius:3px;}
+.up{background:rgba(16,185,129,0.1);color:var(--gr);}
+.dn{background:rgba(239,68,68,0.09);color:var(--re);}
+.sc-num{font-family:'Libre Baskerville',serif;font-size:1.75rem;font-weight:700;line-height:1;}
+.sc-lbl{font-size:0.65rem;color:var(--mu);margin-top:1px;}
+.sc-bar{height:2px;background:var(--s2);border-radius:99px;margin-top:8px;overflow:hidden;}
+.sc-fill{height:100%;border-radius:99px;}
+
+.cont-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
+.cc{background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:15px;cursor:pointer;transition:all 0.18s;position:relative;overflow:hidden;}
+.cc:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.28);border-color:var(--b2);}
+.cc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.cc-hi::before{background:var(--hi);}
+.cc-ge::before{background:var(--ge);}
+.cc-po::before{background:var(--po);}
+.cc-sub{font-size:0.58rem;letter-spacing:2px;text-transform:uppercase;font-family:'JetBrains Mono',monospace;margin-bottom:5px;}
+.cc-tit{font-size:0.83rem;font-weight:600;line-height:1.4;margin-bottom:8px;}
+.cc-pr{display:flex;justify-content:space-between;font-size:0.63rem;color:var(--mu);margin-bottom:3px;}
+.cc-pbar{height:2px;background:var(--s2);border-radius:99px;overflow:hidden;margin-bottom:10px;}
+.cc-pf{height:100%;border-radius:99px;}
+.cc-foot{display:flex;align-items:center;justify-content:space-between;}
+.cc-meta{font-size:0.63rem;color:var(--mu);}
+
+.subj-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
+.subj{background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:16px;cursor:pointer;transition:all 0.18s;}
+.subj:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.22);}
+.subj-ic{font-size:1.5rem;margin-bottom:8px;display:block;}
+.subj-nm{font-weight:700;font-size:0.86rem;margin-bottom:2px;}
+.subj-desc{font-size:0.68rem;color:var(--mu);line-height:1.4;margin-bottom:10px;}
+.subj-ns{display:flex;gap:10px;margin-bottom:8px;}
+.sn-v{font-family:'JetBrains Mono',monospace;font-size:0.8rem;font-weight:600;display:block;}
+.sn-l{font-size:0.56rem;color:var(--mu);}
+.subj-prog{height:2px;background:var(--s2);border-radius:99px;overflow:hidden;}
+.sp-f{height:100%;border-radius:99px;}
+
+.lower-grid{display:grid;grid-template-columns:1fr 310px;gap:12px;margin-bottom:20px;}
+
+.daily{background:linear-gradient(135deg,#14102a,#111520);border:1px solid rgba(124,58,237,.22);border-radius:12px;padding:18px;}
+.daily-tag{font-family:'JetBrains Mono',monospace;font-size:0.58rem;letter-spacing:2px;text-transform:uppercase;color:var(--ac2);margin-bottom:8px;}
+.daily-q{font-family:'Libre Baskerville',serif;font-size:0.9rem;line-height:1.65;margin-bottom:13px;font-style:italic;}
+.daily-opts{display:flex;flex-direction:column;gap:5px;}
+.dopt{display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:7px;background:rgba(255,255,255,.03);border:1px solid var(--b2);cursor:pointer;transition:all .16s;font-size:0.79rem;}
+.dopt:hover:not(.dis){background:rgba(124,58,237,.07);border-color:rgba(124,58,237,.28);}
+.dopt.ok{background:rgba(16,185,129,.09);border-color:var(--gr);}
+.dopt.no{background:rgba(239,68,68,.06);border-color:rgba(239,68,68,.3);}
+.dopt.dis{cursor:default;}
+.dopt-k{width:20px;height:20px;border-radius:4px;background:var(--s2);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:0.62rem;font-weight:600;flex-shrink:0;}
+.daily-exp{display:none;margin-top:10px;padding:9px 12px;background:rgba(79,142,247,.05);border-left:2px solid var(--ac2);border-radius:0 6px 6px 0;font-size:0.77rem;color:var(--mu);line-height:1.58;}
+.daily-exp.show{display:block;animation:fi .28s ease;}
+
+.lb{background:var(--s1);border:1px solid var(--b1);border-radius:12px;padding:16px;}
+.lb-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--b1);}
+.lb-row:last-child{border-bottom:none;}
+.lb-rk{font-family:'JetBrains Mono',monospace;font-size:0.7rem;width:15px;color:var(--mu);flex-shrink:0;}
+.lb-av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.64rem;font-weight:700;color:white;flex-shrink:0;}
+.lb-nm{flex:1;font-size:0.76rem;font-weight:500;}
+.lb-xp{font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--go);}
+
+.tf-row{display:flex;gap:4px;margin-bottom:11px;flex-wrap:wrap;}
+.tf{padding:4px 11px;border-radius:5px;font-size:0.7rem;font-weight:600;cursor:pointer;transition:all .16s;background:var(--s2);border:1px solid var(--b2);color:var(--mu);}
+.tf:hover,.tf.active{color:var(--tx);}
+.tr-list{display:flex;flex-direction:column;gap:5px;}
+.tr{display:flex;align-items:center;gap:10px;background:var(--s1);border:1px solid var(--b1);border-radius:9px;padding:11px 14px;cursor:pointer;transition:all .16s;}
+.tr:hover{border-color:var(--b2);transform:translateX(2px);}
+.tr-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.tr-inf{flex:1;}
+.tr-tit{font-size:0.81rem;font-weight:600;margin-bottom:1px;}
+.tr-meta{font-size:0.63rem;color:var(--mu);}
+.tr-tags{display:flex;gap:3px;align-items:center;flex-wrap:wrap;}
+.tr-diff{font-size:0.61rem;font-family:'JetBrains Mono',monospace;}
+.diff-e{color:var(--gr);}
+.diff-m{color:var(--go);}
+.diff-h{color:var(--re);}
+
+.exam-banner{background:linear-gradient(135deg,var(--s2),rgba(79,142,247,.06));border:1px solid var(--b2);border-radius:12px;padding:14px 18px;margin-bottom:18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.exam-nm{font-family:'Libre Baskerville',serif;font-size:1.02rem;}
+.exam-lbl{font-size:0.6rem;color:var(--mu);font-family:'JetBrains Mono',monospace;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:2px;}
+.exam-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-left:auto;}
+.exam-tab{padding:5px 12px;border-radius:5px;font-size:0.72rem;font-weight:600;cursor:pointer;transition:all .16s;background:var(--s1);border:1px solid var(--b2);color:var(--mu);}
+.exam-tab:hover{color:var(--tx);}
+.exam-tab.active{background:var(--ac);border-color:var(--ac);color:white;}
+
+@media(max-width:1080px){.stats-row,.subj-grid,.cont-grid{grid-template-columns:1fr 1fr;}.lower-grid{grid-template-columns:1fr;}}
+</style>
+<div class="content">
+
+<!-- Exam banner -->
+<div class="exam-banner">
+  <div><div class="exam-lbl">Preparing for</div><div class="exam-nm">UPSC Civil Services 2025</div></div>
+  <div class="exam-tabs">
+    <div class="exam-tab active" onclick="setExamTab(this)">UPSC CSE</div>
+    <div class="exam-tab" onclick="setExamTab(this)">SSC CGL</div>
+    <div class="exam-tab" onclick="setExamTab(this)">IBPS PO</div>
+    <div class="exam-tab" onclick="setExamTab(this)">State PSC</div>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-row">
+  <div class="sc"><div class="sc-top"><span class="sc-ic">📖</span><span class="sc-tr up">↑12%</span></div><div class="sc-num">147</div><div class="sc-lbl">Topics Studied</div><div class="sc-bar"><div class="sc-fill" style="width:62%;background:var(--ac)"></div></div></div>
+  <div class="sc"><div class="sc-top"><span class="sc-ic">✅</span><span class="sc-tr up">↑8%</span></div><div class="sc-num">82%</div><div class="sc-lbl">Quiz Accuracy</div><div class="sc-bar"><div class="sc-fill" style="width:82%;background:var(--gr)"></div></div></div>
+  <div class="sc"><div class="sc-top"><span class="sc-ic">⏱️</span><span class="sc-tr dn">↓5%</span></div><div class="sc-num">3.2h</div><div class="sc-lbl">Today's Study</div><div class="sc-bar"><div class="sc-fill" style="width:54%;background:var(--or)"></div></div></div>
+  <div class="sc"><div class="sc-top"><span class="sc-ic">🏆</span><span class="sc-tr up">↑4</span></div><div class="sc-num">#14</div><div class="sc-lbl">Weekly Rank</div><div class="sc-bar"><div class="sc-fill" style="width:78%;background:var(--go)"></div></div></div>
+</div>
+
+<!-- Continue -->
+<div class="sh"><div class="sh-t">Continue Learning</div><div class="sh-l" onclick="toast('Loading all topics…')">View all →</div></div>
+<div class="cont-grid">
+  <div class="cc cc-hi" onclick="goPage('learn',document.querySelectorAll('.sb-item')[1])">
+    <div class="cc-sub" style="color:var(--hi)">History</div>
+    <div class="cc-tit">Archaeological Sources in Historical Reconstruction</div>
+    <div class="cc-pr"><span>Progress</span><span>68%</span></div>
+    <div class="cc-pbar"><div class="cc-pf" style="width:68%;background:var(--hi)"></div></div>
+    <div class="cc-foot"><span class="cc-meta">📍 Step 3/5 · 12 min left</span><button class="btn btn-g btn-sm">Resume →</button></div>
+  </div>
+  <div class="cc cc-ge" onclick="toast('Opening Monsoon Systems…')">
+    <div class="cc-sub" style="color:var(--ge)">Geography</div>
+    <div class="cc-tit">Monsoon Systems &amp; Indian Climate Patterns</div>
+    <div class="cc-pr"><span>Progress</span><span>41%</span></div>
+    <div class="cc-pbar"><div class="cc-pf" style="width:41%;background:var(--ge)"></div></div>
+    <div class="cc-foot"><span class="cc-meta">📍 Step 2/5 · 24 min left</span><button class="btn btn-g btn-sm">Resume →</button></div>
+  </div>
+  <div class="cc cc-po" onclick="toast('Opening Fundamental Rights…')">
+    <div class="cc-sub" style="color:var(--po)">Polity</div>
+    <div class="cc-tit">Fundamental Rights &amp; Constitutional Remedies</div>
+    <div class="cc-pr"><span>Progress</span><span>90%</span></div>
+    <div class="cc-pbar"><div class="cc-pf" style="width:90%;background:var(--po)"></div></div>
+    <div class="cc-foot"><span class="cc-meta">📍 Almost done · 4 min left</span><button class="btn btn-g btn-sm">Finish →</button></div>
+  </div>
+</div>
+
+<!-- Subjects -->
+<div class="sh"><div class="sh-t">All Subjects</div><div class="sh-l">Manage →</div></div>
+<div class="subj-grid">
+  <div class="subj" style="border-top:2px solid var(--hi)" onclick="goPage('learn',document.querySelectorAll('.sb-item')[1])"><span class="subj-ic">🏛️</span><div class="subj-nm">History</div><div class="subj-desc">Ancient, Medieval &amp; Modern India + World History</div><div class="subj-ns"><div><span class="sn-v">38</span><span class="sn-l">done</span></div><div><span class="sn-v">81</span><span class="sn-l">total</span></div><div><span class="sn-v" style="color:var(--go)">1,240</span><span class="sn-l">XP</span></div></div><div class="subj-prog"><div class="sp-f" style="width:47%;background:var(--hi)"></div></div></div>
+  <div class="subj" style="border-top:2px solid var(--ge)" onclick="toast('Opening Geography…')"><span class="subj-ic">🌍</span><div class="subj-nm">Geography</div><div class="subj-desc">Physical, Indian &amp; World Geography</div><div class="subj-ns"><div><span class="sn-v">21</span><span class="sn-l">done</span></div><div><span class="sn-v">68</span><span class="sn-l">total</span></div><div><span class="sn-v" style="color:var(--go)">870</span><span class="sn-l">XP</span></div></div><div class="subj-prog"><div class="sp-f" style="width:31%;background:var(--ge)"></div></div></div>
+  <div class="subj" style="border-top:2px solid var(--po)" onclick="toast('Opening Polity…')"><span class="subj-ic">⚖️</span><div class="subj-nm">Polity</div><div class="subj-desc">Constitution, Governance &amp; Parliament</div><div class="subj-ns"><div><span class="sn-v">43</span><span class="sn-l">done</span></div><div><span class="sn-v">70</span><span class="sn-l">total</span></div><div><span class="sn-v" style="color:var(--go)">1,580</span><span class="sn-l">XP</span></div></div><div class="subj-prog"><div class="sp-f" style="width:62%;background:var(--po)"></div></div></div>
+  <div class="subj" style="border-top:2px solid var(--ec)" onclick="toast('Opening Economics…')"><span class="subj-ic">📈</span><div class="subj-nm">Economics</div><div class="subj-desc">Indian Economy, Budget &amp; Banking</div><div class="subj-ns"><div><span class="sn-v">11</span><span class="sn-l">done</span></div><div><span class="sn-v">62</span><span class="sn-l">total</span></div><div><span class="sn-v" style="color:var(--go)">390</span><span class="sn-l">XP</span></div></div><div class="subj-prog"><div class="sp-f" style="width:18%;background:var(--ec)"></div></div></div>
+  <div class="subj" style="border-top:2px solid var(--sc)" onclick="toast('Opening Science…')"><span class="subj-ic">🔬</span><div class="subj-nm">Science &amp; Tech</div><div class="subj-desc">Physics, Chemistry, Biology &amp; Technology</div><div class="subj-ns"><div><span class="sn-v">17</span><span class="sn-l">done</span></div><div><span class="sn-v">72</span><span class="sn-l">total</span></div><div><span class="sn-v" style="color:var(--go)">540</span><span class="sn-l">XP</span></div></div><div class="subj-prog"><div class="sp-f" style="width:24%;background:var(--sc)"></div></div></div>
+  <div class="subj" style="border-top:2px solid var(--en)" onclick="toast('Opening Environment…')"><span class="subj-ic">🌿</span><div class="subj-nm">Environment</div><div class="subj-desc">Ecology, Biodiversity &amp; Conventions</div><div class="subj-ns"><div><span class="sn-v">17</span><span class="sn-l">done</span></div><div><span class="sn-v">31</span><span class="sn-l">total</span></div><div><span class="sn-v" style="color:var(--go)">200</span><span class="sn-l">XP</span></div></div><div class="subj-prog"><div class="sp-f" style="width:55%;background:var(--en)"></div></div></div>
+</div>
+
+<!-- Daily + Leaderboard -->
+<div class="lower-grid">
+  <div class="daily">
+    <div class="daily-tag">⚡ Daily Challenge</div>
+    <div class="daily-q">"Thermoluminescence dating is primarily used to date which category of archaeological materials?"</div>
+    <div class="daily-opts" id="dOpts">
+      <div class="dopt" onclick="dailyAns(0)"><span class="dopt-k">A</span>Organic materials like charcoal and bone</div>
+      <div class="dopt" onclick="dailyAns(1)"><span class="dopt-k">B</span>Inorganic materials like pottery and ceramics</div>
+      <div class="dopt" onclick="dailyAns(2)"><span class="dopt-k">C</span>Metal coins and bronze artefacts only</div>
+      <div class="dopt" onclick="dailyAns(3)"><span class="dopt-k">D</span>Inscriptions on stone and terracotta</div>
+    </div>
+    <div class="daily-exp" id="dExp">💡 <strong>Correct!</strong> Thermoluminescence measures light from crystalline materials when heated — ideal for pottery and baked clay. Radiocarbon is for organic materials like bone and wood.</div>
+  </div>
+  <div class="lb">
+    <div class="sh" style="margin-bottom:10px;"><div class="sh-t" style="font-size:.86rem;">This Week's Board</div><div class="sh-l">Full →</div></div>
+    <div class="lb-row"><div class="lb-rk" style="color:var(--go)">1</div><div class="lb-av" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">AP</div><div class="lb-nm">Anjali P.</div><div class="lb-xp">8,240 XP</div></div>
+    <div class="lb-row"><div class="lb-rk" style="color:#9ca3af">2</div><div class="lb-av" style="background:linear-gradient(135deg,#10b981,#06b6d4)">SK</div><div class="lb-nm">Suresh K.</div><div class="lb-xp">7,810 XP</div></div>
+    <div class="lb-row"><div class="lb-rk" style="color:#cd7c50">3</div><div class="lb-av" style="background:linear-gradient(135deg,#8b5cf6,#ec4899)">PM</div><div class="lb-nm">Priya M.</div><div class="lb-xp">6,950 XP</div></div>
+    <div class="lb-row"><div class="lb-rk">8</div><div class="lb-av" style="background:linear-gradient(135deg,#4f8ef7,#7c3aed)">VR</div><div class="lb-nm">Vijay R.</div><div class="lb-xp">5,420 XP</div></div>
+    <div class="lb-row"><div class="lb-rk" style="color:var(--ac)">14</div><div class="lb-av" style="background:linear-gradient(135deg,#4f8ef7,#06b6d4)">RK</div><div class="lb-nm" style="color:var(--ac)">Ravi (You)</div><div class="lb-xp" style="color:var(--ac)">4,820 XP</div></div>
+  </div>
+</div>
+
+<!-- Topic browser -->
+<div class="sh"><div class="sh-t">Browse Topics</div><div class="sh-l">All 384 →</div></div>
+<div class="tf-row">
+  <div class="tf active" onclick="filterSubj('all',this)">All</div>
+  <div class="tf" onclick="filterSubj('hi',this)">🏛️ History</div>
+  <div class="tf" onclick="filterSubj('ge',this)">🌍 Geography</div>
+  <div class="tf" onclick="filterSubj('po',this)">⚖️ Polity</div>
+  <div class="tf" onclick="filterSubj('ec',this)">📈 Economics</div>
+</div>
+<div class="tr-list" id="trList"></div>
+
+</div><!-- /content -->
+</div><!-- /page-dash -->
+<!-- ═══════════════════════════════════════════
+     LEARN PAGE
+═══════════════════════════════════════════ -->
+<div class="page" id="page-learn">
+<style>
+.lhdr{background:linear-gradient(135deg,var(--s2),rgba(201,124,58,.07));border:1px solid var(--b2);border-radius:12px;padding:20px 22px;margin-bottom:18px;position:relative;overflow:hidden;}
+.lhdr::after{content:'🏛️';position:absolute;right:20px;top:50%;transform:translateY(-50%);font-size:3.2rem;opacity:.05;}
+.l-ey{font-family:'JetBrains Mono',monospace;font-size:0.58rem;letter-spacing:2px;text-transform:uppercase;color:var(--hi);margin-bottom:6px;}
+.l-tit{font-family:'Libre Baskerville',serif;font-size:1.45rem;font-weight:700;line-height:1.2;margin-bottom:8px;}
+.l-meta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
+.lm{font-size:0.68rem;color:var(--mu);}
+.l-tags{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px;}
+.l-acts{display:flex;gap:6px;flex-wrap:wrap;}
+
+.fmt-tabs{display:flex;gap:0;background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:3px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none;}
+.fmt-tabs::-webkit-scrollbar{display:none;}
+.ftab{padding:6px 13px;border-radius:7px;border:none;background:transparent;font-family:'Sora',sans-serif;font-size:0.72rem;font-weight:500;color:var(--mu);cursor:pointer;transition:all .16s;white-space:nowrap;}
+.ftab:hover{color:var(--tx);}
+.ftab.active{background:var(--s3);color:var(--tx);box-shadow:0 1px 4px rgba(0,0,0,.26);}
+.fpanel{display:none;}
+.fpanel.active{display:block;animation:fi .26s ease;}
+
+/* Hook */
+.hook{background:linear-gradient(135deg,rgba(201,124,58,.1),rgba(240,164,41,.05));border:1px solid rgba(201,124,58,.22);border-radius:10px;padding:18px 22px;margin-bottom:18px;display:flex;gap:14px;align-items:center;}
+.hook-ic{font-size:2rem;flex-shrink:0;}
+.hook-lbl{font-family:'JetBrains Mono',monospace;font-size:0.56rem;letter-spacing:2px;text-transform:uppercase;color:var(--go);margin-bottom:4px;}
+.hook-tx{font-family:'Libre Baskerville',serif;font-size:.94rem;line-height:1.62;font-style:italic;}
+
+/* Scene cards */
+.scene-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+.scene-card{background:var(--s1);border:1px solid var(--b1);border-radius:10px;overflow:hidden;cursor:pointer;transition:all .18s;}
+.scene-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.3);border-color:var(--b2);}
+.scene-svg{width:100%;aspect-ratio:16/9;background:var(--s2);overflow:hidden;}
+.scene-cap{padding:10px 13px;}
+.sc-lbl2{font-family:'JetBrains Mono',monospace;font-size:0.56rem;letter-spacing:2px;color:var(--hi);margin-bottom:2px;}
+.sc-tx2{font-size:0.76rem;color:var(--mu);line-height:1.4;}
+.scene-exp{display:none;background:rgba(201,124,58,.05);border:1px solid rgba(201,124,58,.18);border-radius:9px;padding:14px 18px;margin-bottom:14px;}
+.scene-exp.on{display:block;animation:fi .26s ease;}
+
+/* Compare Slider */
+.cmp-wrap{position:relative;border-radius:10px;overflow:hidden;user-select:none;cursor:ew-resize;margin-bottom:18px;}
+.cmp-a{width:100%;aspect-ratio:16/6;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;padding:14px;background:linear-gradient(135deg,#1a2535,#0f1726);}
+.cmp-b{position:absolute;inset:0;background:linear-gradient(135deg,#2a1510,#1c0e08);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;padding:14px;clip-path:inset(0 50% 0 0);transition:clip-path .05s;}
+.cmp-line{position:absolute;top:0;bottom:0;left:50%;width:2px;background:white;z-index:5;pointer-events:none;}
+.cmp-line::after{content:'◀ ▶';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:white;border-radius:20px;padding:3px 8px;font-size:9px;color:#111;white-space:nowrap;font-family:'Sora',sans-serif;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.3);}
+.cmp-ht{font-family:'Libre Baskerville',serif;font-size:1rem;font-weight:700;color:white;}
+.cmp-sub{font-size:.7rem;color:rgba(255,255,255,.5);text-align:center;max-width:200px;line-height:1.4;}
+.cmp-lbl{text-align:center;font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:1.5px;color:var(--mu);text-transform:uppercase;margin-bottom:5px;}
+
+/* Dig Layers */
+.dig-layers{margin-bottom:18px;}
+.dl{border-radius:7px;overflow:hidden;cursor:pointer;margin-bottom:3px;}
+.dl-front{display:flex;align-items:center;gap:10px;padding:11px 14px;transition:filter .16s;}
+.dl-front:hover{filter:brightness(1.12);}
+.dl-depth{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:rgba(255,255,255,.3);width:28px;text-align:center;flex-shrink:0;}
+.dl-ic{font-size:1.2rem;flex-shrink:0;}
+.dl-nm{font-size:.82rem;font-weight:600;color:var(--tx);}
+.dl-ht{font-size:.64rem;color:rgba(255,255,255,.36);}
+.dl-ar{margin-left:auto;color:rgba(255,255,255,.25);transition:transform .24s;}
+.dl.on .dl-ar{transform:rotate(90deg);}
+.dl-body{max-height:0;overflow:hidden;transition:max-height .36s ease;}
+.dl.on .dl-body{max-height:140px;}
+.dl-cnt{padding:10px 14px 12px 52px;border-top:1px solid rgba(255,255,255,.05);font-size:.78rem;color:rgba(255,255,255,.55);line-height:1.65;}
+
+/* Slides */
+.sl-stage{background:var(--s1);border:1px solid var(--b2);border-radius:10px;overflow:hidden;aspect-ratio:16/9;position:relative;margin-bottom:9px;}
+.sl{position:absolute;inset:0;display:none;padding:28px 36px;flex-direction:column;justify-content:center;}
+.sl.on{display:flex;animation:fi .24s ease;}
+.sl-ey2{font-family:'JetBrains Mono',monospace;font-size:0.58rem;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:10px;}
+.sl-tit2{font-family:'Libre Baskerville',serif;font-size:clamp(14px,2.4vw,28px);font-weight:700;line-height:1.2;margin-bottom:9px;}
+.sl-bod2{font-size:clamp(9px,1.1vw,13px);color:rgba(255,255,255,.55);max-width:520px;line-height:1.62;}
+.sl-hl2{background:rgba(240,164,41,.08);border-left:2px solid var(--go);padding:6px 12px;font-size:clamp(8px,1vw,11px);font-family:'Libre Baskerville',serif;font-style:italic;color:rgba(255,255,255,.65);margin-top:9px;border-radius:0 4px 4px 0;}
+.sl-grid2{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:9px;}
+.sl-box2{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:6px;padding:8px 6px;text-align:center;}
+.sl-bic{font-size:clamp(11px,1.6vw,18px);margin-bottom:4px;}
+.sl-bnm{font-size:clamp(6px,.88vw,10px);font-weight:700;color:var(--tx);}
+.sl-bsb{font-size:clamp(5px,.8vw,9px);color:rgba(255,255,255,.38);line-height:1.3;}
+.sl-ctrl{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.sl-dots{display:flex;gap:3px;}
+.sl-dot{width:4px;height:4px;border-radius:50%;background:var(--fa);cursor:pointer;transition:all .16s;}
+.sl-dot.active{background:var(--hi);transform:scale(1.6);}
+.sl-ctr{font-family:'JetBrains Mono',monospace;font-size:.64rem;color:var(--mu);margin:0 auto;}
+.sl-thumbs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;}
+.sl-thumbs::-webkit-scrollbar{display:none;}
+.sl-thumb{flex-shrink:0;width:76px;aspect-ratio:16/9;border-radius:4px;border:2px solid var(--b1);cursor:pointer;overflow:hidden;transition:all .16s;display:flex;align-items:center;justify-content:center;font-size:.53rem;color:var(--mu);font-family:'JetBrains Mono',monospace;text-align:center;padding:3px;background:var(--s2);}
+.sl-thumb:hover,.sl-thumb.active{border-color:var(--hi);}
+
+/* Audio */
+.ap{background:linear-gradient(135deg,#0f1728,#0a0f1c);border:1px solid rgba(79,142,247,.18);border-radius:10px;padding:18px;margin-bottom:14px;}
+.ap-top{display:flex;gap:13px;align-items:center;margin-bottom:14px;}
+.ap-art{width:54px;height:54px;border-radius:8px;background:linear-gradient(135deg,var(--hi),var(--go));display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.ap-tit{font-family:'Libre Baskerville',serif;font-size:.92rem;font-weight:700;margin-bottom:1px;}
+.ap-sub{font-size:.66rem;color:var(--mu);}
+.ap-wave{height:28px;display:flex;align-items:center;gap:2px;cursor:pointer;margin-bottom:6px;}
+.wv{border-radius:1px;background:rgba(255,255,255,.08);transition:background .12s;}
+.wv.played{background:var(--hi);}
+.ap-time{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--mu);margin-bottom:10px;}
+.ap-ctrl{display:flex;align-items:center;gap:9px;}
+.ap-ibtn{background:transparent;border:none;cursor:pointer;font-size:.95rem;color:rgba(255,255,255,.4);transition:all .16s;padding:2px;}
+.ap-ibtn:hover{color:white;transform:scale(1.1);}
+.ap-play{width:38px;height:38px;border-radius:50%;background:var(--hi);border:none;color:white;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .16s;}
+.ap-play:hover{background:#d4833e;transform:scale(1.06);}
+.ap-spd{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--mu);background:rgba(255,255,255,.04);border:1px solid var(--b2);border-radius:8px;padding:2px 7px;cursor:pointer;margin-left:auto;}
+.panim{display:none;gap:2px;align-items:flex-end;height:13px;}
+.panim.on{display:flex;}
+.pb{width:3px;background:var(--hi);border-radius:1px;animation:bounce .7s ease infinite;}
+.pb:nth-child(2){animation-delay:.12s;height:9px;}
+.pb:nth-child(3){animation-delay:.24s;height:6px;}
+.pb:nth-child(4){animation-delay:.08s;height:11px;}
+
+.tx-box{background:var(--s1);border:1px solid var(--b1);border-radius:8px;overflow:hidden;margin-bottom:14px;}
+.tx-hdr{padding:9px 13px;background:var(--s2);border-bottom:1px solid var(--b1);font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:2px;text-transform:uppercase;color:var(--mu);}
+.tx-body{padding:12px;max-height:200px;overflow-y:auto;scrollbar-width:thin;}
+.tx-p{padding:8px 10px;border-radius:5px;border-left:2px solid transparent;margin-bottom:5px;cursor:pointer;transition:all .16s;font-size:.77rem;line-height:1.65;color:var(--mu);}
+.tx-p:hover{background:var(--s2);}
+.tx-p.active{background:rgba(201,124,58,.06);border-left-color:var(--hi);color:var(--tx);}
+.tx-ts{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--hi);display:block;margin-bottom:1px;}
+.aclips{display:flex;flex-direction:column;gap:6px;}
+.aclip{display:flex;align-items:center;gap:10px;background:var(--s1);border:1px solid var(--b1);border-radius:8px;padding:11px 13px;cursor:pointer;transition:all .16s;}
+.aclip:hover{border-color:var(--b2);transform:translateX(2px);}
+.aclip.on{border-color:var(--hi);background:rgba(201,124,58,.04);}
+.aclip-th{width:40px;height:40px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.aclip-inf{flex:1;}
+.aclip-tit{font-size:.79rem;font-weight:600;margin-bottom:1px;}
+.aclip-met{font-size:.64rem;color:var(--mu);}
+.aclip-pl{width:28px;height:28px;border-radius:50%;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;transition:all .16s;}
+.aclip:hover .aclip-pl{background:var(--hi);color:white;}
+
+/* Notebook */
+.nb{background:white;border-radius:8px;overflow:hidden;box-shadow:0 3px 16px rgba(0,0,0,.25);position:relative;}
+.nb::before{content:'';position:absolute;left:58px;top:0;bottom:0;width:1px;background:rgba(196,92,38,.13);z-index:1;}
+.nb-hdr{background:#f5f0e8;padding:12px 18px 12px 72px;border-bottom:2px solid #e0d8cc;display:flex;align-items:center;gap:9px;}
+.nb-hdr-tit{font-family:'Libre Baskerville',serif;font-size:.92rem;font-weight:700;color:#1c1917;}
+.nb-hdr-tag{font-size:.64rem;padding:2px 8px;border-radius:8px;background:var(--hi);color:white;font-weight:600;}
+.nb-body{padding:12px 18px 20px 72px;background:repeating-linear-gradient(to bottom,white,white 27px,#ede6d8 28px);min-height:260px;position:relative;}
+.nb-sec{font-family:'Caveat',cursive;font-size:1.02rem;color:#2c5282;margin:16px 0 6px;font-weight:600;}
+.nb-tx{font-size:.8rem;line-height:28px;color:#1c1917;}
+.nb-hi{background:#fef3c7;padding:1px 3px;border-radius:2px;}
+.nb-ul{text-decoration:underline;text-decoration-color:var(--hi);text-decoration-thickness:1.5px;}
+.nb-mg{position:absolute;left:3px;font-family:'Caveat',cursive;font-size:.65rem;color:var(--hi);text-align:center;width:48px;line-height:1.3;}
+.nb-row{position:relative;line-height:28px;min-height:28px;}
+.sticky{background:#fef9c3;border-left:3px solid var(--go);padding:9px 13px;margin:12px 0;border-radius:0 4px 4px 0;position:relative;font-family:'Caveat',cursive;font-size:.92rem;color:#78350f;line-height:1.45;}
+.sticky::before{content:'📌';position:absolute;top:-6px;left:8px;font-size:12px;}
+
+/* Flashcards */
+.fc-stage{perspective:1000px;height:180px;margin-bottom:12px;cursor:pointer;}
+.fc-inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,0,.2,1);}
+.fc-stage.flipped .fc-inner{transform:rotateY(180deg);}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:10px;padding:22px 26px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+.fc-front{background:var(--s1);border:1px solid var(--b2);}
+.fc-back{background:linear-gradient(135deg,rgba(45,154,107,.09),rgba(16,185,129,.04));border:1px solid rgba(45,154,107,.26);transform:rotateY(180deg);}
+.fc-side{font-family:'JetBrains Mono',monospace;font-size:.56rem;letter-spacing:2px;text-transform:uppercase;color:var(--mu);margin-bottom:10px;}
+.fc-q{font-family:'Libre Baskerville',serif;font-size:.94rem;font-weight:700;line-height:1.42;}
+.fc-a{font-size:.82rem;line-height:1.62;}
+.fc-hint{font-family:'JetBrains Mono',monospace;font-size:.54rem;color:var(--mu);margin-top:9px;letter-spacing:1.5px;text-transform:uppercase;}
+.conf-row{display:flex;gap:6px;margin:9px 0 12px;}
+.conf-btn{flex:1;padding:7px;border-radius:6px;border:1px solid var(--b2);background:transparent;color:var(--mu);font-family:'Sora',sans-serif;font-size:.72rem;cursor:pointer;transition:all .16s;}
+.conf-btn:hover{border-color:var(--ac);color:var(--tx);}
+.fc-nav{display:flex;align-items:center;justify-content:space-between;}
+.fc-ctr{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--mu);}
+
+/* Quiz */
+.qz-prog{height:2px;background:var(--s2);border-radius:99px;margin-bottom:20px;overflow:hidden;}
+.qz-pf{height:100%;background:linear-gradient(90deg,var(--hi),var(--go));transition:width .36s;}
+.qz-card{background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:22px;}
+.qz-meta{display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap;}
+.qz-num{font-family:'JetBrains Mono',monospace;font-size:.63rem;color:var(--mu);}
+.qz-type{font-family:'JetBrains Mono',monospace;font-size:.58rem;padding:2px 7px;border-radius:4px;background:rgba(240,164,41,.09);color:var(--go);border:1px solid rgba(240,164,41,.18);}
+.qz-q{font-family:'Libre Baskerville',serif;font-size:.94rem;line-height:1.58;margin-bottom:16px;font-style:italic;}
+.qz-opts{display:flex;flex-direction:column;gap:7px;}
+.qz-opt{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:7px;border:1px solid var(--b2);cursor:pointer;font-size:.79rem;transition:all .16s;}
+.qz-opt:hover:not(.dis){background:var(--s2);border-color:var(--ac);}
+.qz-opt.ok{background:rgba(16,185,129,.09);border-color:var(--gr);}
+.qz-opt.no{background:rgba(239,68,68,.06);border-color:rgba(239,68,68,.3);opacity:.7;}
+.qz-opt.dis{cursor:default;}
+.qz-key{width:22px;height:22px;border-radius:4px;background:var(--s2);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:.64rem;font-weight:600;flex-shrink:0;transition:all .16s;}
+.qz-opt.ok .qz-key{background:var(--gr);color:white;}
+.qz-opt.no .qz-key{background:var(--re);color:white;}
+.qz-exp{display:none;margin-top:10px;padding:10px 12px;background:rgba(79,142,247,.05);border-left:2px solid var(--ac);border-radius:0 6px 6px 0;font-size:.75rem;color:var(--mu);line-height:1.62;}
+.qz-exp.on{display:block;animation:fi .26s ease;}
+.score-screen{text-align:center;padding:32px 18px;}
+.score-big{font-family:'Libre Baskerville',serif;font-size:4.2rem;font-weight:700;color:var(--go);line-height:1;}
+.score-msg{font-size:1rem;font-weight:600;margin:6px 0 4px;}
+.score-sub{font-size:.78rem;color:var(--mu);}
+.score-stats{display:flex;gap:18px;justify-content:center;margin:16px 0;}
+.ss-num{font-family:'JetBrains Mono',monospace;font-size:1.2rem;font-weight:700;display:block;}
+.ss-lbl{font-size:.63rem;color:var(--mu);}
+
+/* PYQ */
+.pyq-item{background:var(--s1);border:1px solid var(--b1);border-radius:8px;padding:12px 14px;margin-bottom:8px;}
+.pyq-hdr{display:flex;align-items:center;gap:6px;margin-bottom:6px;}
+.pyq-yr{font-family:'JetBrains Mono',monospace;font-size:.66rem;color:var(--pk);background:rgba(236,72,153,.09);border:1px solid rgba(236,72,153,.18);padding:2px 6px;border-radius:4px;}
+.pyq-q{font-size:.79rem;color:var(--tx);line-height:1.52;}
+.pyq-view{font-size:.68rem;color:var(--ac);cursor:pointer;margin-top:4px;display:inline-block;}
+
+/* Spectrum */
+.spec-bar{position:relative;height:6px;background:linear-gradient(to right,rgba(239,68,68,.28),rgba(240,164,41,.48),rgba(16,185,129,.58));border-radius:3px;margin:32px 0 50px;}
+.spec-end{position:absolute;top:-18px;font-family:'JetBrains Mono',monospace;font-size:.55rem;letter-spacing:1px;}
+.spec-items{display:flex;justify-content:space-between;gap:8px;}
+.sp-itm{flex:1;text-align:center;padding:12px 6px;background:var(--s1);border:1px solid var(--b1);border-radius:8px;cursor:pointer;transition:all .16s;position:relative;}
+.sp-itm:hover{border-color:var(--b2);transform:translateY(-2px);}
+.sp-ic{font-size:1.4rem;margin-bottom:6px;display:block;}
+.sp-nm{font-family:'Libre Baskerville',serif;font-size:.74rem;font-weight:700;margin-bottom:2px;}
+.sp-rk{font-family:'JetBrains Mono',monospace;font-size:.56rem;}
+.sp-pop{display:none;position:absolute;bottom:105%;left:50%;transform:translateX(-50%);background:var(--s3);border:1px solid var(--b2);padding:10px 12px;border-radius:6px;font-size:.7rem;color:var(--mu);line-height:1.52;width:176px;z-index:20;text-align:left;box-shadow:0 8px 20px rgba(0,0,0,.36);}
+.sp-itm:hover .sp-pop{display:block;}
+
+/* Memory */
+.mem-card{background:linear-gradient(135deg,rgba(240,164,41,.05),rgba(201,124,58,.03));border:1px solid rgba(240,164,41,.18);border-radius:10px;padding:24px;text-align:center;margin-bottom:18px;}
+.mem-lbl2{font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:3px;text-transform:uppercase;color:var(--go);margin-bottom:10px;}
+.acro-row{display:flex;justify-content:center;gap:0;margin:16px 0;}
+.ac-lt{text-align:center;padding:10px 14px;border:1px solid rgba(240,164,41,.13);cursor:pointer;transition:all .16s;min-width:60px;}
+.ac-lt:hover,.ac-lt.on{background:rgba(201,124,58,.09);border-color:var(--hi);}
+.ac-ch{font-family:'Libre Baskerville',serif;font-size:2.4rem;font-weight:700;color:var(--hi);line-height:1;}
+.ac-wd{font-size:.6rem;color:var(--mu);}
+.ac-det{font-size:.84rem;color:var(--tx);line-height:1.65;min-height:38px;margin-top:10px;}
+
+/* Myth Busters */
+.myth-card{border:1px solid var(--b1);border-radius:8px;overflow:hidden;cursor:pointer;margin-bottom:9px;}
+.myth-top{padding:12px 14px;background:rgba(239,68,68,.04);display:flex;align-items:center;gap:10px;}
+.myth-badge{font-family:'JetBrains Mono',monospace;font-size:.56rem;letter-spacing:1px;padding:2px 7px;border-radius:4px;background:rgba(239,68,68,.1);color:var(--re);border:1px solid rgba(239,68,68,.2);white-space:nowrap;flex-shrink:0;}
+.myth-tx{font-size:.79rem;color:var(--mu);}
+.myth-real{max-height:0;overflow:hidden;transition:all .36s ease;}
+.myth-card.on .myth-real{max-height:100px;}
+.myth-card.on{border-color:rgba(16,185,129,.26);}
+.real-inner{padding:12px 14px;display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--b1);}
+.real-badge{font-family:'JetBrains Mono',monospace;font-size:.56rem;padding:2px 7px;border-radius:4px;background:rgba(16,185,129,.09);color:var(--gr);border:1px solid rgba(16,185,129,.2);white-space:nowrap;flex-shrink:0;}
+.real-tx{font-size:.78rem;color:var(--tx);line-height:1.62;}
+</style>
+<div class="content">
+  <!-- Topic Header -->
+  <div class="lhdr">
+    <div class="l-ey">🏛️ History · Ancient India · Unit 1 · Chapter 3</div>
+    <div class="l-tit">Archaeological Sources in Historical Reconstruction</div>
+    <div class="l-meta"><span class="lm">🕐 35 min</span><span class="lm">🎧 12 min audio</span><span class="lm">📊 6 slides</span><span class="lm">🃏 6 flashcards</span><span class="lm">❓ 5 questions</span></div>
+    <div class="l-tags">
+      <span class="tag t-hi">History</span>
+      <span class="tag t-hot">🔥 High Frequency</span>
+      <span class="tag" style="background:rgba(240,164,41,.09);color:var(--go);border:1px solid rgba(240,164,41,.2)">⭐ UPSC Prelims</span>
+      <span class="tag t-pyq">📌 PYQ: 4×</span>
+    </div>
+    <div class="l-acts">
+      <button class="btn btn-p" onclick="toast('🎧 Audio mode started…')">🎧 Listen</button>
+      <button class="btn btn-g" onclick="toast('📥 Saved for offline!')">📥 Offline</button>
+      <button class="btn btn-g" onclick="toast('🔖 Bookmarked!')">🔖 Save</button>
+    </div>
+  </div>
+
+  <!-- Format Tabs -->
+  <div class="fmt-tabs" id="fmtTabs">
+    <button class="ftab active" onclick="switchFmt('visual',this)">🖼️ Visual Story</button>
+    <button class="ftab" onclick="switchFmt('slides',this)">📊 Slides</button>
+    <button class="ftab" onclick="switchFmt('audio',this)">🎧 Audio</button>
+    <button class="ftab" onclick="switchFmt('notes',this)">📓 Notes</button>
+    <button class="ftab" onclick="switchFmt('flashcards',this)">🃏 Flashcards</button>
+    <button class="ftab" onclick="switchFmt('quiz',this)">🎯 Quiz</button>
+    <button class="ftab" onclick="switchFmt('pyq',this)">📌 PYQ</button>
+    <button class="ftab" onclick="switchFmt('spectrum',this)">📈 Reliability</button>
+    <button class="ftab" onclick="switchFmt('memory',this)">🧠 Memory</button>
+    <button class="ftab" onclick="switchFmt('myth',this)">⚡ Myths</button>
+  </div>
+
+  <!-- ── VISUAL STORY ── -->
+  <div class="fpanel active" id="fmt-visual">
+    <div class="hook">
+      <div class="hook-ic">💡</div>
+      <div>
+        <div class="hook-lbl">Hook — Read First</div>
+        <div class="hook-tx">A king might be forgotten in every text, scripture and poem — but a single coin with his face proves he existed. That's the power of archaeology over literature.</div>
+      </div>
+    </div>
+    <div class="cmp-lbl">DRAG TO COMPARE ← What Texts Say vs What Ground Shows →</div>
+    <div class="cmp-wrap" id="cmpWrap">
+      <div class="cmp-a"><div class="cmp-ht">📜 What Texts Say</div><div class="cmp-sub">"A kingdom of noble warriors, divine kings and perfectly ordered society"</div></div>
+      <div class="cmp-b" id="cmpB"><div class="cmp-ht">⛏️ What Ground Shows</div><div class="cmp-sub">Broken pots, animal bones, charred seeds — the ordinary people no text bothered to record</div></div>
+      <div class="cmp-line" id="cmpLine"></div>
+    </div>
+    <div class="scene-grid">
+      <div class="scene-card" onclick="toggleScene(0)">
+        <div class="scene-svg">
+          <svg width="100%" height="100%" viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice">
+            <rect width="400" height="100" fill="#87CEEB" opacity=".18"/>
+            <circle cx="340" cy="35" r="16" fill="#FDB833" opacity=".5"/>
+            <rect y="100" width="400" height="30" fill="#7A6245"/><rect y="130" width="400" height="30" fill="#6B5235"/>
+            <rect y="160" width="400" height="30" fill="#5C4325"/><rect y="190" width="400" height="35" fill="#4D3315"/>
+            <text x="6" y="118" font-family="monospace" font-size="8" fill="rgba(255,255,255,.5)">0m – Modern</text>
+            <text x="6" y="148" font-family="monospace" font-size="8" fill="rgba(255,255,255,.5)">3m – Medieval</text>
+            <text x="6" y="178" font-family="monospace" font-size="8" fill="rgba(255,255,255,.5)">8m – Ancient</text>
+            <text x="6" y="211" font-family="monospace" font-size="8" fill="rgba(255,255,255,.5)">∞ – Prehistoric</text>
+            <circle cx="200" cy="115" r="4" fill="#DDD" opacity=".6"/>
+            <ellipse cx="218" cy="146" rx="8" ry="5" fill="#CD853F" opacity=".7"/>
+            <circle cx="82" cy="68" r="12" fill="#FDBCB4" stroke="#8B4513" stroke-width="1.5"/>
+            <line x1="82" y1="80" x2="82" y2="100" stroke="#5a3a20" stroke-width="1.8"/>
+            <line x1="82" y1="90" x2="70" y2="100" stroke="#5a3a20" stroke-width="1.5"/>
+            <line x1="82" y1="90" x2="96" y2="96" stroke="#5a3a20" stroke-width="1.5"/>
+            <text x="104" y="55" font-family="serif" font-size="14" fill="#c97c3a" style="font-style:italic">Deeper = Older!</text>
+            <path d="M 106 58 Q 96 74 90 84" stroke="#c97c3a" stroke-width="1" fill="none" stroke-dasharray="3"/>
+          </svg>
+        </div>
+        <div class="scene-cap"><div class="sc-lbl2">⛏️ STRATIGRAPHY</div><div class="sc-tx2">Lower strata are older — the ground is a time machine. Click to learn.</div></div>
+      </div>
+      <div class="scene-card" onclick="toggleScene(1)">
+        <div class="scene-svg">
+          <svg width="100%" height="100%" viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice">
+            <rect width="400" height="225" fill="#1a1205" opacity=".5"/>
+            <rect x="26" y="16" width="148" height="174" rx="6" fill="#c4b89a" stroke="#a09070" stroke-width="2"/>
+            <rect x="38" y="28" width="122" height="148" rx="3" fill="#d4c8a8"/>
+            <text x="50" y="60" font-family="serif" font-size="10" fill="#5a4a30">Ashoka Edict III</text>
+            <text x="50" y="78" font-family="serif" font-size="8.5" fill="#6a5a40">Devanampiya speaks…</text>
+            <line x1="48" y1="90" x2="150" y2="90" stroke="#a09070" stroke-width=".5"/>
+            <text x="50" y="108" font-family="serif" font-size="11" fill="#c97c3a" style="font-family:cursive">Written AT THE TIME!</text>
+            <circle cx="290" cy="74" r="38" fill="#d4a017" stroke="#b8860b" stroke-width="2"/>
+            <circle cx="290" cy="74" r="32" fill="#c9922a"/>
+            <circle cx="290" cy="68" r="13" fill="#FDBCB4" opacity=".6"/>
+            <text x="264" y="92" font-family="monospace" font-size="7" fill="#5a3a00">KING MENANDER</text>
+            <circle cx="312" cy="158" r="24" fill="#b8860b" stroke="#8B6914" stroke-width="1.5"/>
+            <circle cx="312" cy="158" r="18" fill="#c9922a"/>
+            <text x="302" y="162" font-family="serif" font-size="7" fill="#5a3000">COIN</text>
+            <text x="210" y="210" font-family="serif" font-size="11" fill="#2d9a6b" style="font-family:cursive">Known ONLY through coins →</text>
+          </svg>
+        </div>
+        <div class="scene-cap"><div class="sc-lbl2">🪙 EPIGRAPHY &amp; NUMISMATICS</div><div class="sc-tx2">Contemporaneous, engraved, tamper-proof. Most reliable sources.</div></div>
+      </div>
+      <div class="scene-card" onclick="toggleScene(2)">
+        <div class="scene-svg">
+          <svg width="100%" height="100%" viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice">
+            <rect width="400" height="225" fill="#0f1208" opacity=".5"/>
+            <line x1="26" y1="112" x2="360" y2="112" stroke="#3a4055" stroke-width="2"/><polygon points="360,108 372,112 360,116" fill="#3a4055"/>
+            <text x="18" y="103" font-family="monospace" font-size="7" fill="#6b7385">3000 BCE</text><text x="326" y="103" font-family="monospace" font-size="7" fill="#6b7385">TODAY</text>
+            <text x="36" y="68" font-size="18">🪨</text>
+            <line x1="50" y1="64" x2="338" y2="64" stroke="#10b981" stroke-width="1.5"/><circle cx="338" cy="64" r="4" fill="#10b981"/>
+            <text x="36" y="164" font-size="17">🏺</text>
+            <line x1="50" y1="160" x2="338" y2="160" stroke="#10b981" stroke-width="1.5"/>
+            <text x="146" y="42" font-size="16">🪵</text>
+            <line x1="156" y1="38" x2="230" y2="38" stroke="#ef4444" stroke-width="1.5"/><circle cx="193" cy="38" r="2" fill="#ef4444" opacity=".4"/>
+            <text x="152" y="38" font-size="9" fill="#ef4444" dy="30" font-family="serif" style="font-family:cursive">Wood decays!</text>
+            <rect x="8" y="2" width="382" height="18" rx="4" fill="rgba(201,124,58,.08)" stroke="rgba(201,124,58,.18)" stroke-width="1"/>
+            <text x="12" y="14" font-family="serif" font-size="11" fill="#c97c3a" style="font-family:cursive">Tropical climate = organic materials vanish completely</text>
+          </svg>
+        </div>
+        <div class="scene-cap"><div class="sc-lbl2">🌿 PRESERVATION BIAS</div><div class="sc-tx2">Not everything survives. The ground filters history before we dig it.</div></div>
+      </div>
+      <div class="scene-card" onclick="toggleScene(3)">
+        <div class="scene-svg">
+          <svg width="100%" height="100%" viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice">
+            <rect width="400" height="225" fill="#0a0f1c" opacity=".5"/>
+            <circle cx="140" cy="120" r="76" fill="rgba(44,82,130,.13)" stroke="rgba(44,82,130,.36)" stroke-width="1.5"/>
+            <circle cx="248" cy="120" r="76" fill="rgba(201,124,58,.1)" stroke="rgba(201,124,58,.3)" stroke-width="1.5"/>
+            <text x="68" y="86" font-family="serif" font-size="11" font-weight="bold" fill="#4f8ef7">Literary</text>
+            <text x="72" y="100" font-family="serif" font-size="11" font-weight="bold" fill="#4f8ef7">Texts 📜</text>
+            <text x="58" y="122" font-family="sans-serif" font-size="8" fill="#4f8ef7">• Kings &amp; rulers</text>
+            <text x="58" y="136" font-family="sans-serif" font-size="8" fill="#4f8ef7">• Idealized order</text>
+            <text x="258" y="86" font-family="serif" font-size="11" font-weight="bold" fill="#c97c3a">Material</text>
+            <text x="254" y="100" font-family="serif" font-size="11" font-weight="bold" fill="#c97c3a">Evidence ⛏️</text>
+            <text x="252" y="122" font-family="sans-serif" font-size="8" fill="#c97c3a">• Daily life</text>
+            <text x="252" y="136" font-family="sans-serif" font-size="8" fill="#c97c3a">• Real behavior</text>
+            <text x="170" y="114" font-family="serif" font-size="12" fill="#10b981" style="font-family:cursive">Nuanced</text>
+            <text x="168" y="128" font-family="serif" font-size="12" fill="#10b981" style="font-family:cursive">History ⭐</text>
+            <text x="200" y="24" font-family="serif" font-size="12" font-weight="700" fill="#e8eaf2" text-anchor="middle">Integrate Both Sources</text>
+          </svg>
+        </div>
+        <div class="scene-cap"><div class="sc-lbl2">⚖️ INTEGRATION</div><div class="sc-tx2">Texts describe the ideal. Ground reveals the real. Use both.</div></div>
+      </div>
+    </div>
+    <div class="scene-exp" id="sceneExp"></div>
+
+    <!-- Sketch -->
+    <div style="background:rgba(240,164,41,.03);border:1.5px dashed rgba(240,164,41,.16);border-radius:10px;padding:16px;margin-bottom:16px;position:relative;">
+      <div style="position:absolute;top:-11px;left:14px;background:var(--bg);padding:0 8px;font-family:'Caveat',cursive;font-size:15px;color:var(--go);">✏️ Reliability Spectrum — hand-drawn</div>
+      <svg width="100%" viewBox="0 0 720 220" style="max-height:220px;">
+        <line x1="34" y1="110" x2="660" y2="110" stroke="#3a4055" stroke-width="2" stroke-linecap="round"/>
+        <polygon points="660,106 672,110 660,114" fill="#3a4055"/>
+        <text x="14" y="127" font-family="Caveat,cursive" font-size="12" fill="#ef4444">LESS</text>
+        <text x="657" y="127" font-family="Caveat,cursive" font-size="12" fill="#10b981">MORE</text>
+        <circle cx="88" cy="110" r="6" fill="#ef4444"/><line x1="88" y1="104" x2="88" y2="62" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4"/>
+        <text x="58" y="57" font-family="Caveat,cursive" font-size="12" fill="#ef4444">Oral/Folk</text><text x="66" y="71" font-family="Caveat,cursive" font-size="12" fill="#ef4444">Tales</text>
+        <circle cx="222" cy="110" r="6" fill="#f97316"/><line x1="222" y1="104" x2="222" y2="72" stroke="#f97316" stroke-width="1.5" stroke-dasharray="4"/>
+        <text x="192" y="67" font-family="Caveat,cursive" font-size="12" fill="#f97316">Literary</text><text x="197" y="81" font-family="Caveat,cursive" font-size="12" fill="#f97316">Texts 📜</text>
+        <circle cx="360" cy="110" r="6" fill="#f0a429"/><line x1="360" y1="104" x2="360" y2="60" stroke="#f0a429" stroke-width="1.5" stroke-dasharray="4"/>
+        <text x="330" y="55" font-family="Caveat,cursive" font-size="12" fill="#f0a429">Material</text><text x="336" y="69" font-family="Caveat,cursive" font-size="12" fill="#f0a429">Remains 🏺</text>
+        <circle cx="500" cy="110" r="6" fill="#8ca870"/><line x1="500" y1="104" x2="500" y2="74" stroke="#8ca870" stroke-width="1.5" stroke-dasharray="4"/>
+        <text x="476" y="69" font-family="Caveat,cursive" font-size="12" fill="#8ca870">Coins</text><text x="468" y="83" font-family="Caveat,cursive" font-size="12" fill="#8ca870">🪙 Numismatics</text>
+        <circle cx="636" cy="110" r="9" fill="#10b981"/><line x1="636" y1="101" x2="636" y2="56" stroke="#10b981" stroke-width="2"/>
+        <text x="600" y="51" font-family="Caveat,cursive" font-size="14" fill="#10b981" font-weight="700">Inscriptions</text>
+        <text x="604" y="67" font-family="Caveat,cursive" font-size="13" fill="#10b981">🗿 ← BEST!</text>
+        <text x="88" y="158" font-family="Caveat,cursive" font-size="9" fill="#6b7385" text-anchor="middle">Gets distorted</text>
+        <text x="222" y="158" font-family="Caveat,cursive" font-size="9" fill="#6b7385" text-anchor="middle">Copying errors</text>
+        <text x="360" y="158" font-family="Caveat,cursive" font-size="9" fill="#6b7385" text-anchor="middle">Needs interpretation</text>
+        <text x="500" y="158" font-family="Caveat,cursive" font-size="9" fill="#6b7385" text-anchor="middle">Authentic, datable</text>
+        <text x="636" y="158" font-family="Caveat,cursive" font-size="10" fill="#10b981" text-anchor="middle" font-weight="600">Written AT the time!</text>
+        <rect x="280" y="178" width="160" height="38" rx="4" fill="rgba(240,164,41,.07)" stroke="rgba(240,164,41,.26)" stroke-width="1"/>
+        <text x="360" y="197" font-family="Caveat,cursive" font-size="13" fill="#f0a429" text-anchor="middle">Remember: SITES</text>
+        <text x="360" y="210" font-family="Caveat,cursive" font-size="9" fill="#6b7385" text-anchor="middle">Strat · Inscr · Tools · Ethno · Sources</text>
+      </svg>
+    </div>
+
+    <!-- Dig Layers -->
+    <div style="font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:2px;color:var(--mu);text-transform:uppercase;margin-bottom:10px;">⛏️ DIG LAYERS — CLICK TO EXCAVATE</div>
+    <div class="dig-layers" id="digLayers"></div>
+  </div>
+
+  <!-- ── SLIDES ── -->
+  <div class="fpanel" id="fmt-slides">
+    <div class="sl-stage" id="slStage"></div>
+    <div class="sl-ctrl">
+      <button class="btn btn-g btn-sm" onclick="changeSlide(-1)">← Prev</button>
+      <div class="sl-ctr" id="slCtr">1 / 6</div>
+      <div class="sl-dots" id="slDots"></div>
+      <button class="btn btn-g btn-sm" onclick="changeSlide(1)">Next →</button>
+    </div>
+    <div class="sl-thumbs" id="slThumbs"></div>
+  </div>
+
+  <!-- ── AUDIO ── -->
+  <div class="fpanel" id="fmt-audio">
+    <div class="ap">
+      <div class="ap-top">
+        <div class="ap-art">🏛️</div>
+        <div style="flex:1"><div class="ap-tit">Archaeological Sources — Full Walkthrough</div><div class="ap-sub">AI Narrated · 12 min 34 sec · Chapter 3 · History</div></div>
+      </div>
+      <div class="ap-wave" id="apWave" onclick="scrubAudio(event)"></div>
+      <div class="ap-time"><span id="apCur">0:00</span><span>12:34</span></div>
+      <div class="ap-ctrl">
+        <button class="ap-ibtn" onclick="skipAudio(-15)">⏮ 15s</button>
+        <button class="ap-play" id="apPlay" onclick="toggleAudio()">▶</button>
+        <button class="ap-ibtn" onclick="skipAudio(15)">15s ⏭</button>
+        <div class="panim" id="panim"><div class="pb" style="height:6px"></div><div class="pb"></div><div class="pb"></div><div class="pb" style="height:10px"></div></div>
+        <button class="ap-spd" id="apSpd" onclick="cycleSpd()">1.0×</button>
+      </div>
+    </div>
+    <div class="tx-box">
+      <div class="tx-hdr">📄 Synchronized Transcript</div>
+      <div class="tx-body" id="txBody">
+        <div class="tx-p active" data-s="0" onclick="jumpAudio(0)"><span class="tx-ts">0:00 – 1:20</span>Welcome to Chapter 3. Today we explore what happens when texts run out. For most of human existence — the prehistoric era — there were no texts at all. Archaeology is not a backup plan. It is the plan.</div>
+        <div class="tx-p" data-s="80" onclick="jumpAudio(80)"><span class="tx-ts">1:20 – 3:00</span>Stratigraphy: as you dig deeper, you go back in time. Each layer of soil contains objects from a particular era. The basic principle — lower strata are older — is the Law of Superposition.</div>
+        <div class="tx-p" data-s="180" onclick="jumpAudio(180)"><span class="tx-ts">3:00 – 5:30</span>Epigraphy and Numismatics are the two most reliable sources. Inscriptions are contemporaneous — written at the time — engraved in stone you cannot quietly edit.</div>
+        <div class="tx-p" data-s="330" onclick="jumpAudio(330)"><span class="tx-ts">5:30 – 7:45</span>Some ancient Indian rulers are known ONLY through their coins. No text mentions them. But a coin bearing their portrait proves they existed. This is why dismissing physical evidence is wrong.</div>
+        <div class="tx-p" data-s="465" onclick="jumpAudio(465)"><span class="tx-ts">7:45 – 10:00</span>Modern archaeology uses scientific dating. Radiocarbon works on organic material by measuring C-14 decay. Thermoluminescence works on pottery and baked clay. Both give absolute dates.</div>
+        <div class="tx-p" data-s="600" onclick="jumpAudio(600)"><span class="tx-ts">10:00 – 12:34</span>Texts describe an idealized order. Ground shows actual behavior. A text says vegetarian culture. Bones in the ground say otherwise. Always use both — cross-reference everything.</div>
+      </div>
+    </div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:2px;color:var(--mu);text-transform:uppercase;margin-bottom:9px;">🎯 TOPIC CLIPS</div>
+    <div class="aclips" id="aclips">
+      <div class="aclip on" onclick="playClip(this)"><div class="aclip-th" style="background:linear-gradient(135deg,#8B4513,#CD853F)">⛏️</div><div class="aclip-inf"><div class="aclip-tit">Stratigraphy — 2 min</div><div class="aclip-met">Law of Superposition · Field Excavation</div></div><div class="aclip-pl"><div class="panim on" style="height:12px"><div class="pb" style="height:4px"></div><div class="pb" style="height:8px"></div><div class="pb" style="height:4px"></div></div></div></div>
+      <div class="aclip" onclick="playClip(this)"><div class="aclip-th" style="background:linear-gradient(135deg,#4a3000,#c9922a)">🗿</div><div class="aclip-inf"><div class="aclip-tit">Epigraphy Explained — 3 min 20 sec</div><div class="aclip-met">Contemporaneous · Ashokan Edicts</div></div><div class="aclip-pl">▶</div></div>
+      <div class="aclip" onclick="playClip(this)"><div class="aclip-th" style="background:linear-gradient(135deg,#1a3a1a,#2d6a4f)">🪙</div><div class="aclip-inf"><div class="aclip-tit">Numismatics — 2 min 45 sec</div><div class="aclip-met">Coin Evidence · Rulers Known Only Through Coins</div></div><div class="aclip-pl">▶</div></div>
+      <div class="aclip" onclick="playClip(this)"><div class="aclip-th" style="background:linear-gradient(135deg,#1a2a4a,#2c5282)">⚗️</div><div class="aclip-inf"><div class="aclip-tit">Radiocarbon vs Thermoluminescence — 1 min 50 sec</div><div class="aclip-met">Organic vs Inorganic · Scientific Methods</div></div><div class="aclip-pl">▶</div></div>
+    </div>
+  </div>
+
+  <!-- ── NOTES ── -->
+  <div class="fpanel" id="fmt-notes">
+    <div class="nb">
+      <div class="nb-hdr"><div class="nb-hdr-tit">Archaeological Sources — Chapter Notes</div><div class="nb-hdr-tag">UPSC + XII</div></div>
+      <div class="nb-body">
+        <div class="nb-row"><div class="nb-mg" style="top:2px">📌 DEF</div><div class="nb-sec">What are Archaeological Sources?</div></div>
+        <p class="nb-tx">All <span class="nb-hi">tangible, material remains</span> of past human activity — palaces, temples, broken pottery, tools, bones, seeds and seals.</p>
+        <p class="nb-tx" style="margin-top:28px">Unlike texts, archaeology provides <span class="nb-ul">anonymous history</span> — tells us about ordinary people, not just kings and dynasties.</p>
+        <div class="sticky">⭐ Archaeology = ONLY source for prehistory &amp; undeciphered scripts like Indus Valley!</div>
+        <div class="nb-row"><div class="nb-mg" style="top:2px">🗿 IMP</div><div class="nb-sec">Epigraphy — Most Reliable</div></div>
+        <p class="nb-tx"><span class="nb-hi">Contemporaneous</span> = written at the time → impossible to alter later. Engraved on stone, metal plates, terracotta.</p>
+        <div class="nb-row" style="margin-top:28px"><div class="nb-mg" style="top:2px">🪙 IMP</div><div class="nb-sec">Numismatics — Equally Critical</div></div>
+        <p class="nb-tx">Study of coins → <span class="nb-hi">monetary history, exchange networks, political chronologies</span></p>
+        <p class="nb-tx" style="margin-top:28px">★★★ Some rulers known <strong>only</strong> through their coins — no literary or epigraphic mention exists!</p>
+        <div class="nb-row" style="margin-top:28px"><div class="nb-mg" style="top:2px">⚗️ SCI</div><div class="nb-sec">Scientific Dating Methods</div></div>
+        <p class="nb-tx"><strong>Radiocarbon</strong> → organic (wood, bone, seeds) → C-14 decay · up to 50,000 yrs</p>
+        <p class="nb-tx" style="margin-top:28px"><strong>Thermoluminescence</strong> → inorganic (pottery, baked clay) · <strong>Archaeobotany</strong> → pollen analysis</p>
+        <div class="nb-row" style="margin-top:28px"><div class="nb-mg" style="top:2px">⚠️ LIM</div><div class="nb-sec">Limitations</div></div>
+        <p class="nb-tx">Record is <span class="nb-hi">inherently incomplete</span>. Stone &amp; baked clay survive. Wood, cloth, leather decay in tropical climate.</p>
+        <div class="sticky" style="margin-top:28px">💡 Texts = idealized order. Archaeology = actual behavior. When they conflict → archaeology wins for ground reality!</div>
+        <div style="height:18px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── FLASHCARDS ── -->
+  <div class="fpanel" id="fmt-flashcards">
+    <div style="max-width:560px;">
+      <div class="fc-stage" id="fcStage" onclick="flipCard()">
+        <div class="fc-inner">
+          <div class="fc-face fc-front"><div class="fc-side">Question</div><div class="fc-q" id="fcQ"></div><div class="fc-hint">Click to reveal answer</div></div>
+          <div class="fc-face fc-back"><div class="fc-side">Answer</div><div class="fc-a" id="fcA"></div></div>
+        </div>
+      </div>
+      <div class="conf-row" id="confRow" style="display:none">
+        <button class="conf-btn" onclick="rateCard(1)">😕 Guessing</button>
+        <button class="conf-btn" onclick="rateCard(2)">🤔 Sort of</button>
+        <button class="conf-btn" onclick="rateCard(3)">✅ I know this!</button>
+      </div>
+      <div class="fc-nav"><button class="btn btn-g btn-sm" onclick="prevCard()">← Prev</button><div class="fc-ctr" id="fcCtr">1 / 6</div><button class="btn btn-g btn-sm" onclick="nextCard()">Next →</button></div>
+    </div>
+  </div>
+
+  <!-- ── QUIZ ── -->
+  <div class="fpanel" id="fmt-quiz">
+    <div style="max-width:680px;">
+      <div class="qz-prog"><div class="qz-pf" id="qzPf" style="width:20%"></div></div>
+      <div id="qzArea"></div>
+    </div>
+  </div>
+
+  <!-- ── PYQ ── -->
+  <div class="fpanel" id="fmt-pyq">
+    <div style="background:rgba(236,72,153,.05);border:1px solid rgba(236,72,153,.18);border-radius:9px;padding:13px 16px;margin-bottom:14px;display:flex;gap:10px;align-items:center;">
+      <div style="font-size:1.6rem;">📌</div>
+      <div><div style="font-weight:600;margin-bottom:1px;">This topic appeared 4 times in UPSC Prelims</div><div style="font-size:.73rem;color:var(--mu);">2018, 2019, 2021, 2023 — High frequency. Master this fully.</div></div>
+    </div>
+    <div class="pyq-item"><div class="pyq-hdr"><span class="pyq-yr">UPSC 2021</span><span class="tag t-hi" style="font-size:.54rem">History</span></div><div class="pyq-q">With reference to archaeological sources of ancient Indian history: (1) Epigraphy is more reliable as it is contemporaneous. (2) Numismatic evidence is useful for rulers who left no literary records. Which statement(s) is/are correct?</div><div class="pyq-view" onclick="toast('✓ Answer: Both 1 and 2 are correct')">View Answer →</div></div>
+    <div class="pyq-item"><div class="pyq-hdr"><span class="pyq-yr">UPSC 2019</span><span class="tag t-hi" style="font-size:.54rem">History</span></div><div class="pyq-q">Thermoluminescence dating is used for which of the following? (a) Baked clay objects (b) Ancient bones (c) Wood charcoal (d) Metallic artefacts. Select correct using the code below.</div><div class="pyq-view" onclick="toast('✓ Answer: (a) only — Baked clay/pottery')">View Answer →</div></div>
+    <div class="pyq-item"><div class="pyq-hdr"><span class="pyq-yr">UPSC 2018</span><span class="tag t-hi" style="font-size:.54rem">History</span></div><div class="pyq-q">Consider: 1. Stratigraphy assumes lower layers are older. 2. Radiocarbon applies to both organic and inorganic materials. Which is/are correct?</div><div class="pyq-view" onclick="toast('✓ Answer: Statement 1 only is correct')">View Answer →</div></div>
+  </div>
+
+  <!-- ── SPECTRUM ── -->
+  <div class="fpanel" id="fmt-spectrum">
+    <div class="spec-bar"><div class="spec-end" style="color:var(--re)">LEAST RELIABLE</div><div class="spec-end" style="right:0;color:var(--gr)">MOST RELIABLE</div></div>
+    <div class="spec-items">
+      <div class="sp-itm"><span class="sp-ic">📖</span><div class="sp-nm">Oral Tradition</div><div class="sp-rk" style="color:var(--re)">Lowest</div><div class="sp-pop">Passed verbally across generations. Subject to distortion, exaggeration, and cultural bias. Useful for cultural history but unreliable for precise facts.</div></div>
+      <div class="sp-itm"><span class="sp-ic">📜</span><div class="sp-nm">Literary Texts</div><div class="sp-rk" style="color:var(--or)">Low–Med</div><div class="sp-pop">Often written long after events. Subject to copying errors and interpolation. Elite-focused and idealized. Needs corroboration from other sources.</div></div>
+      <div class="sp-itm"><span class="sp-ic">🏺</span><div class="sp-nm">Material Remains</div><div class="sp-rk" style="color:var(--go)">Medium</div><div class="sp-pop">Pottery, tools, architecture — physical objects cannot lie but require careful interpretation. Excellent for daily life, technology, and trade patterns.</div></div>
+      <div class="sp-itm"><span class="sp-ic">🪙</span><div class="sp-nm">Coins</div><div class="sp-rk" style="color:#8ca870">Med–High</div><div class="sp-pop">Contemporaneous records of rulers and economies. Portrait coins prove a king's existence even when no text mentions him. Datable and authentic.</div></div>
+      <div class="sp-itm"><span class="sp-ic">🗿</span><div class="sp-nm">Inscriptions</div><div class="sp-rk" style="color:var(--gr)">HIGHEST</div><div class="sp-pop">Written at the time of events on durable stone or metal. Cannot be re-copied with errors. Physically resistant to tampering. The gold standard.</div></div>
+    </div>
+  </div>
+
+  <!-- ── MEMORY ── -->
+  <div class="fpanel" id="fmt-memory">
+    <div class="mem-card">
+      <div class="mem-lbl2">✦ SITES Acronym — Memory Technique ✦</div>
+      <div style="color:var(--mu);font-size:.8rem;margin-bottom:3px;">Click each letter to recall what it stands for</div>
+      <div class="acro-row">
+        <div class="ac-lt" onclick="toggleAcro(0)"><div class="ac-ch">S</div><div class="ac-wd">Stratigraphy</div></div>
+        <div class="ac-lt" onclick="toggleAcro(1)"><div class="ac-ch">I</div><div class="ac-wd">Inscriptions</div></div>
+        <div class="ac-lt" onclick="toggleAcro(2)"><div class="ac-ch">T</div><div class="ac-wd">Tools/Dating</div></div>
+        <div class="ac-lt" onclick="toggleAcro(3)"><div class="ac-ch">E</div><div class="ac-wd">Ethno-arch.</div></div>
+        <div class="ac-lt" onclick="toggleAcro(4)"><div class="ac-ch">S</div><div class="ac-wd">Sources:Coins</div></div>
+      </div>
+      <div class="ac-det" id="acDet">👆 Click any letter above to recall what it stands for</div>
+    </div>
+  </div>
+
+  <!-- ── MYTHS ── -->
+  <div class="fpanel" id="fmt-myth">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:2px;color:var(--mu);text-transform:uppercase;margin-bottom:10px;">Click each card to reveal the truth</div>
+    <div class="myth-card" onclick="this.classList.toggle('on')"><div class="myth-top"><div class="myth-badge">MYTH ✗</div><div class="myth-tx">"Ancient history is mostly learned from texts, scriptures and literature."</div></div><div class="myth-real"><div class="real-inner"><div class="real-badge">REALITY ✓</div><div class="real-tx">For most of human history — prehistoric periods — no texts exist at all. Archaeology is literally the only source. Even where texts exist, they focus on elites and ignore daily lives.</div></div></div></div>
+    <div class="myth-card" onclick="this.classList.toggle('on')"><div class="myth-top"><div class="myth-badge">MYTH ✗</div><div class="myth-tx">"Inscriptions are less reliable because they were carved by biased rulers."</div></div><div class="myth-real"><div class="real-inner"><div class="real-badge">REALITY ✓</div><div class="real-tx">Inscriptions are actually most reliable precisely because they are contemporaneous and physically resistant to later tampering, unlike manuscripts that get copied and altered.</div></div></div></div>
+    <div class="myth-card" onclick="this.classList.toggle('on')"><div class="myth-top"><div class="myth-badge">MYTH ✗</div><div class="myth-tx">"Ancient texts accurately describe how societies actually functioned."</div></div><div class="myth-real"><div class="real-inner"><div class="real-badge">REALITY ✓</div><div class="real-tx">Texts describe an idealized social order — how society was supposed to work. Material evidence reveals actual behavior, which frequently contradicts textual ideals.</div></div></div></div>
+    <div class="myth-card" onclick="this.classList.toggle('on')"><div class="myth-top"><div class="myth-badge">MYTH ✗</div><div class="myth-tx">"Intact artefacts in excavations were deliberately buried as ritual offerings."</div></div><div class="myth-real"><div class="real-inner"><div class="real-badge">REALITY ✓</div><div class="real-tx">Most intact valuable items were lost by accident or hidden in hoards during danger. People only discarded broken or useless objects. Complete items = tragedy, not ritual.</div></div></div></div>
+  </div>
+</div><!-- /content -->
+</div><!-- /page-learn -->
+<!-- ═══════════════════════════════════════════
+     ANALYTICS PAGE
+═══════════════════════════════════════════ -->
+<div class="page" id="page-analytics">
+<style>
+.an-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;}
+.an-card{background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:16px 18px;}
+.an-card.full{grid-column:1/-1;}
+.an-tit{font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:2px;text-transform:uppercase;color:var(--mu);margin-bottom:12px;}
+.hm-grid{display:grid;grid-template-columns:repeat(53,1fr);gap:2px;}
+.hm{aspect-ratio:1;border-radius:1px;background:var(--s2);cursor:pointer;transition:transform .12s;}
+.hm:hover{transform:scale(1.5);}
+.hm.l1{background:rgba(79,142,247,.17);}
+.hm.l2{background:rgba(79,142,247,.4);}
+.hm.l3{background:rgba(79,142,247,.65);}
+.hm.l4{background:rgba(79,142,247,.9);}
+.bc{display:flex;gap:6px;align-items:flex-end;height:100px;margin-bottom:6px;}
+.bc-col{display:flex;flex-direction:column;align-items:center;flex:1;gap:3px;}
+.bc-fill{width:100%;border-radius:3px 3px 0 0;min-height:3px;}
+.bc-lbl{font-size:.55rem;color:var(--mu);font-family:'JetBrains Mono',monospace;}
+.bc-val{font-size:.56rem;color:var(--tx);font-family:'JetBrains Mono',monospace;}
+.rings-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-around;}
+.ring-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.ring-lbl{font-size:.68rem;color:var(--mu);text-align:center;}
+.wk-list{display:flex;flex-direction:column;gap:6px;}
+.wk-item{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--s2);border-radius:7px;border:1px solid var(--b1);}
+.wk-rank{font-family:'JetBrains Mono',monospace;font-size:.63rem;color:var(--mu);width:14px;flex-shrink:0;}
+.wk-inf{flex:1;}
+.wk-tit{font-size:.78rem;font-weight:600;margin-bottom:1px;}
+.wk-sub{font-size:.63rem;color:var(--mu);}
+.wk-sc{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--re);}
+.wk-bar{width:60px;height:2px;background:var(--s1);border-radius:99px;overflow:hidden;}
+.wk-fill{height:100%;background:var(--re);border-radius:99px;}
+.wk-act{background:rgba(79,142,247,.07);border:1px solid rgba(79,142,247,.18);color:var(--ac);padding:3px 9px;border-radius:4px;font-size:.66rem;font-weight:600;cursor:pointer;white-space:nowrap;font-family:'Sora',sans-serif;transition:all .16s;}
+.wk-act:hover{background:var(--ac);color:white;}
+@media(max-width:1080px){.an-grid{grid-template-columns:1fr;}}
+</style>
+<div class="content">
+  <div style="margin-bottom:16px;"><div style="font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--mu);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;">Your Learning Intelligence</div><div style="font-family:'Libre Baskerville',serif;font-size:1.4rem;">Analytics Dashboard</div></div>
+  <div class="an-grid">
+    <div class="an-card full"><div class="an-tit">📅 Study Activity — Last 12 Months</div><div class="hm-grid" id="hmGrid"></div><div style="display:flex;align-items:center;gap:4px;margin-top:6px;justify-content:flex-end;font-size:.6rem;color:var(--mu);font-family:'JetBrains Mono',monospace;">Less <span style="width:8px;height:8px;background:var(--s2);display:inline-block;border-radius:1px;"></span><span style="width:8px;height:8px;background:rgba(79,142,247,.18);display:inline-block;border-radius:1px;"></span><span style="width:8px;height:8px;background:rgba(79,142,247,.5);display:inline-block;border-radius:1px;"></span><span style="width:8px;height:8px;background:rgba(79,142,247,.9);display:inline-block;border-radius:1px;"></span> More</div></div>
+    <div class="an-card"><div class="an-tit">📈 Topics Completed — 8 Weeks</div><div class="bc" id="wkBars"></div></div>
+    <div class="an-card"><div class="an-tit">⏱️ Study Hours — This Week</div><div class="bc" id="hrBars"></div></div>
+    <div class="an-card full"><div class="an-tit">🎯 Subject-wise Quiz Accuracy</div><div class="rings-row" id="accRings"></div></div>
+    <div class="an-card full"><div class="an-tit">⚠️ Weak Topics — Needs Attention</div><div class="wk-list" id="wkList"></div></div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     AI TUTOR PAGE
+═══════════════════════════════════════════ -->
+<div class="page" id="page-ai">
+<style>
+.ai-layout{display:grid;grid-template-columns:240px 1fr;gap:12px;height:calc(100vh - 110px);}
+.ai-side{background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;scrollbar-width:none;}
+.ai-side::-webkit-scrollbar{display:none;}
+.ai-stit{font-family:'JetBrains Mono',monospace;font-size:.57rem;letter-spacing:2px;text-transform:uppercase;color:var(--mu);}
+.ai-mbtn{padding:8px 10px;border-radius:7px;cursor:pointer;transition:all .16s;border:1px solid var(--b2);background:transparent;font-family:'Sora',sans-serif;font-size:.76rem;color:var(--mu);text-align:left;display:flex;align-items:center;gap:7px;width:100%;}
+.ai-mbtn:hover{background:var(--s2);color:var(--tx);}
+.ai-mbtn.active{background:rgba(79,142,247,.09);border-color:rgba(79,142,247,.24);color:var(--ac);}
+.ai-mbtn-sub{font-size:.6rem;color:var(--mu);margin-top:1px;}
+.ai-chip{padding:5px 9px;border-radius:5px;font-size:.72rem;cursor:pointer;transition:all .16s;background:var(--s2);border:1px solid var(--b1);color:var(--mu);margin-bottom:3px;display:block;width:100%;text-align:left;}
+.ai-chip:hover{color:var(--tx);}
+.ai-chip.on{background:rgba(124,58,237,.09);border-color:rgba(124,58,237,.28);color:var(--tx);}
+.ai-chat{background:var(--s1);border:1px solid var(--b1);border-radius:10px;display:flex;flex-direction:column;overflow:hidden;}
+.chat-hdr{padding:11px 14px;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:8px;}
+.ai-dot{width:6px;height:6px;border-radius:50%;background:var(--gr);box-shadow:0 0 6px var(--gr);}
+.chat-tit{font-weight:600;font-size:.83rem;}
+.mode-lbl{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:.6rem;background:rgba(124,58,237,.1);color:var(--ac2);padding:2px 7px;border-radius:4px;}
+.chat-msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;}
+.cmsg{display:flex;gap:7px;animation:fi .22s ease;}
+.cmsg.user{flex-direction:row-reverse;}
+.msg-av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.66rem;font-weight:700;flex-shrink:0;}
+.msg-av.ai{background:linear-gradient(135deg,var(--ac),var(--ac2));color:white;}
+.msg-av.user{background:linear-gradient(135deg,var(--hi),var(--go));color:white;}
+.msg-bub{max-width:74%;padding:9px 12px;border-radius:10px;font-size:.79rem;line-height:1.58;}
+.msg-bub.ai{background:var(--s2);border:1px solid var(--b2);border-radius:3px 10px 10px 10px;}
+.msg-bub.user{background:linear-gradient(135deg,var(--ac),var(--ac2));color:white;border-radius:10px 3px 10px 10px;}
+.tdots span{display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--mu);animation:blink 1.1s infinite;margin:0 1px;}
+.tdots span:nth-child(2){animation-delay:.18s;}
+.tdots span:nth-child(3){animation-delay:.36s;}
+.sq-chips{display:flex;gap:5px;flex-wrap:wrap;padding:0 12px 8px;}
+.sq-chip{background:var(--s2);border:1px solid var(--b2);color:var(--mu);padding:4px 9px;border-radius:5px;font-size:.69rem;cursor:pointer;transition:all .16s;}
+.sq-chip:hover{color:var(--tx);border-color:var(--ac);}
+.chat-inp{padding:10px 12px;border-top:1px solid var(--b1);display:flex;gap:7px;align-items:flex-end;}
+.chat-ta{flex:1;background:var(--s2);border:1px solid var(--b2);color:var(--tx);padding:8px 11px;border-radius:8px;font-size:.79rem;font-family:'Sora',sans-serif;outline:none;resize:none;max-height:80px;min-height:36px;transition:border-color .16s;line-height:1.45;}
+.chat-ta:focus{border-color:var(--ac);}
+.chat-send{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,var(--ac),var(--ac2));border:none;color:white;cursor:pointer;font-size:.9rem;transition:opacity .16s;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.chat-send:hover{opacity:.84;}
+@media(max-width:1080px){.ai-layout{grid-template-columns:1fr;height:auto;}}
+</style>
+<div class="content" style="padding-bottom:0;">
+  <div style="margin-bottom:12px;"><div style="font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--ac2);letter-spacing:2px;text-transform:uppercase;margin-bottom:3px;">Powered by Claude AI</div><div style="font-family:'Libre Baskerville',serif;font-size:1.4rem;">AI Tutor</div></div>
+  <div class="ai-layout">
+    <div class="ai-side">
+      <div class="ai-stit">Learning Mode</div>
+      <div style="display:flex;flex-direction:column;gap:3px;">
+        <button class="ai-mbtn active" onclick="setAIMode(this,'socratic')"><span>🔮</span><div><div>Socratic</div><div class="ai-mbtn-sub">AI questions guide you</div></div></button>
+        <button class="ai-mbtn" onclick="setAIMode(this,'explain')"><span>📖</span><div><div>Explain</div><div class="ai-mbtn-sub">Clear, simple answers</div></div></button>
+        <button class="ai-mbtn" onclick="setAIMode(this,'exam')"><span>📝</span><div><div>Exam Mode</div><div class="ai-mbtn-sub">Answer like UPSC topper</div></div></button>
+        <button class="ai-mbtn" onclick="setAIMode(this,'quiz')"><span>🎯</span><div><div>Quiz Me</div><div class="ai-mbtn-sub">Test your knowledge</div></div></button>
+      </div>
+      <div class="ai-stit">Topic Context</div>
+      <div>
+        <div class="ai-chip on" onclick="this.classList.toggle('on')">🏛️ Archaeological Sources</div>
+        <div class="ai-chip" onclick="this.classList.toggle('on')">🌍 Monsoon Systems</div>
+        <div class="ai-chip" onclick="this.classList.toggle('on')">⚖️ Fundamental Rights</div>
+        <div class="ai-chip" onclick="this.classList.toggle('on')">📈 Union Budget</div>
+        <div class="ai-chip" onclick="this.classList.toggle('on')">🏛️ Vedic Age</div>
+      </div>
+      <button onclick="clearChat()" style="margin-top:auto;width:100%;padding:6px;border-radius:6px;border:1px solid var(--b2);background:transparent;color:var(--mu);font-family:'Sora',sans-serif;font-size:.71rem;cursor:pointer;transition:all .16s;" onmouseover="this.style.color='var(--re)'" onmouseout="this.style.color='var(--mu)'">🗑️ Clear Chat</button>
+    </div>
+    <div class="ai-chat">
+      <div class="chat-hdr"><div class="ai-dot"></div><div class="chat-tit">Vidya AI Tutor</div><div class="mode-lbl" id="aiModeLbl">🔮 Socratic Mode</div></div>
+      <div class="chat-msgs" id="chatMsgs"></div>
+      <div class="sq-chips" id="sqChips"></div>
+      <div class="chat-inp">
+        <textarea class="chat-ta" id="chatTA" placeholder="Ask anything about your syllabus…" rows="1" onkeydown="handleChatKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="chat-send" onclick="sendMsg()">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MOCK TEST PAGE
+═══════════════════════════════════════════ -->
+<div class="page" id="page-mock">
+<style>
+.mt-types{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;}
+.mt-card{background:var(--s1);border:2px solid var(--b1);border-radius:10px;padding:18px;cursor:pointer;transition:all .18s;text-align:center;}
+.mt-card:hover{border-color:var(--b2);transform:translateY(-2px);}
+.mt-card.sel{border-color:var(--ac);background:rgba(79,142,247,.07);}
+.mt-ic{font-size:2rem;margin-bottom:8px;display:block;}
+.mt-nm{font-weight:700;font-size:.86rem;margin-bottom:3px;}
+.mt-desc{font-size:.69rem;color:var(--mu);}
+.mt-opts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:18px;}
+.mt-opt-lbl{font-size:.7rem;color:var(--mu);margin-bottom:4px;font-family:'JetBrains Mono',monospace;font-size:.56rem;letter-spacing:1.5px;text-transform:uppercase;}
+.mt-opt-sel{width:100%;background:var(--s2);border:1px solid var(--b2);color:var(--tx);padding:7px 10px;border-radius:7px;font-family:'Sora',sans-serif;font-size:.78rem;outline:none;cursor:pointer;}
+.mt-opt-sel:focus{border-color:var(--ac);}
+
+.tst-hdr{background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:13px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.tst-timer{font-family:'JetBrains Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--go);min-width:72px;}
+.tst-timer.warn{color:var(--re);animation:pulse 1s infinite;}
+.tst-prog-wrap{flex:1;}
+.tst-prog-lbl{font-size:.63rem;color:var(--mu);margin-bottom:3px;font-family:'JetBrains Mono',monospace;}
+.tst-bar{height:3px;background:var(--s2);border-radius:99px;overflow:hidden;}
+.tst-bar-f{height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .3s;}
+.tst-score{font-family:'JetBrains Mono',monospace;font-size:.8rem;}
+.tst-q{background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:20px;margin-bottom:12px;}
+.tst-q-meta{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;}
+.tst-q-n{font-family:'JetBrains Mono',monospace;font-size:.63rem;color:var(--mu);}
+.tst-q-mk{font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:2px 7px;border-radius:4px;background:rgba(16,185,129,.09);color:var(--gr);border:1px solid rgba(16,185,129,.2);}
+.tst-q-tx{font-family:'Libre Baskerville',serif;font-size:.92rem;line-height:1.56;margin-bottom:14px;font-style:italic;}
+.tst-opts{display:flex;flex-direction:column;gap:6px;}
+.tst-opt{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:7px;border:1px solid var(--b2);cursor:pointer;font-size:.78rem;transition:all .16s;}
+.tst-opt:hover:not(.dis){background:var(--s2);border-color:var(--ac);}
+.tst-opt.ok{background:rgba(16,185,129,.09);border-color:var(--gr);}
+.tst-opt.no{background:rgba(239,68,68,.06);border-color:rgba(239,68,68,.3);}
+.tst-opt.dis{cursor:default;}
+.tst-key{width:22px;height:22px;border-radius:4px;background:var(--s2);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:.62rem;font-weight:600;flex-shrink:0;}
+.tst-opt.ok .tst-key{background:var(--gr);color:white;}
+.tst-opt.no .tst-key{background:var(--re);color:white;}
+.tst-palette{display:flex;gap:4px;flex-wrap:wrap;}
+.tst-pq{width:26px;height:26px;border-radius:4px;background:var(--s2);border:1px solid var(--b2);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:.62rem;cursor:pointer;transition:all .16s;}
+.tst-pq:hover{border-color:var(--ac);}
+.tst-pq.ans{background:var(--gr);border-color:var(--gr);color:white;}
+.tst-pq.cur{background:var(--ac);border-color:var(--ac);color:white;}
+.tst-pq.skip{background:rgba(249,115,22,.15);border-color:var(--or);}
+.tst-nav{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;}
+
+.res-screen{text-align:center;padding:30px 16px;}
+.res-score{font-family:'Libre Baskerville',serif;font-size:4rem;font-weight:700;color:var(--go);line-height:1;}
+.res-grade{font-size:1rem;font-weight:600;margin:5px 0 3px;}
+.res-sub{font-size:.76rem;color:var(--mu);}
+.res-stats{display:flex;gap:16px;justify-content:center;margin:14px 0;}
+.rs-num{font-family:'JetBrains Mono',monospace;font-size:1.1rem;font-weight:700;display:block;}
+.rs-lbl{font-size:.62rem;color:var(--mu);}
+@media(max-width:860px){.mt-types,.mt-opts{grid-template-columns:1fr;}}
+</style>
+<div class="content">
+  <div style="margin-bottom:16px;"><div style="font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--mu);letter-spacing:2px;text-transform:uppercase;margin-bottom:3px;">Simulate exam conditions</div><div style="font-family:'Libre Baskerville',serif;font-size:1.4rem;">Mock Test Engine</div></div>
+
+  <!-- Setup screen -->
+  <div id="mt-setup">
+    <div class="sh" style="margin-bottom:10px;"><div class="sh-t">Select Test Type</div></div>
+    <div class="mt-types">
+      <div class="mt-card sel" onclick="selTestType(this,'quick')" id="tt-quick"><span class="mt-ic">⚡</span><div class="mt-nm">Quick Test</div><div class="mt-desc">10 questions · 15 min · Focused practice</div></div>
+      <div class="mt-card" onclick="selTestType(this,'subject')" id="tt-subject"><span class="mt-ic">📚</span><div class="mt-nm">Subject Test</div><div class="mt-desc">25 questions · 40 min · Single subject</div></div>
+      <div class="mt-card" onclick="selTestType(this,'full')" id="tt-full"><span class="mt-ic">🏆</span><div class="mt-nm">Full Mock</div><div class="mt-desc">100 questions · 2 hrs · UPSC simulation</div></div>
+    </div>
+    <div class="mt-opts">
+      <div><div class="mt-opt-lbl">Subject Focus</div><select class="mt-opt-sel"><option>Mixed (All Subjects)</option><option>History</option><option>Geography</option><option>Polity</option><option>Economics</option></select></div>
+      <div><div class="mt-opt-lbl">Difficulty</div><select class="mt-opt-sel"><option>Mixed</option><option>Easy</option><option>Medium</option><option>Hard</option></select></div>
+      <div><div class="mt-opt-lbl">Marking Scheme</div><select class="mt-opt-sel"><option>UPSC (+2 / −0.66)</option><option>SSC (+1 / −0.25)</option><option>No Negative</option></select></div>
+    </div>
+    <button class="btn btn-p" onclick="startTest()" style="width:100%;padding:12px;">Start Test →</button>
+  </div>
+
+  <!-- Active test -->
+  <div id="mt-active" style="display:none;">
+    <div class="tst-hdr">
+      <div class="tst-timer" id="tTimer">15:00</div>
+      <div class="tst-prog-wrap">
+        <div class="tst-prog-lbl">Question <span id="tQN">1</span> of <span id="tTotal">10</span></div>
+        <div class="tst-bar"><div class="tst-bar-f" id="tBar" style="width:10%"></div></div>
+      </div>
+      <div class="tst-score">Score: <span id="tScore" style="font-family:'JetBrains Mono',monospace;color:var(--go)">0</span></div>
+      <button class="btn btn-p btn-sm" onclick="submitTest()">Submit Test</button>
+    </div>
+    <div class="tst-q">
+      <div class="tst-q-meta"><span class="tst-q-n" id="tQMeta"></span><span class="tst-q-mk">+2 / −0.66</span></div>
+      <div class="tst-q-tx" id="tQTx"></div>
+      <div class="tst-opts" id="tOpts"></div>
+    </div>
+    <div style="background:var(--s1);border:1px solid var(--b1);border-radius:9px;padding:13px;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:.56rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--mu);margin-bottom:8px;">Question Palette</div>
+      <div class="tst-palette" id="tPalette"></div>
+    </div>
+    <div class="tst-nav">
+      <button class="btn btn-g btn-sm" onclick="testNav(-1)">← Prev</button>
+      <button class="btn btn-g btn-sm" onclick="skipQ()">Skip →</button>
+      <button class="btn btn-g btn-sm" style="margin-left:auto;" onclick="testNav(1)">Next →</button>
+    </div>
+  </div>
+
+  <!-- Results screen -->
+  <div id="mt-result" style="display:none;">
+    <div class="res-screen">
+      <div class="res-score" id="rScore">0/10</div>
+      <div class="res-grade" id="rGrade">Good Job!</div>
+      <div class="res-sub" id="rSub">Keep practicing to improve</div>
+      <div class="res-stats" id="rStats"></div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-g" onclick="resetTest()">🔄 New Test</button>
+        <button class="btn btn-g" onclick="goPage('analytics',document.querySelectorAll('.sb-item')[3])">📊 Analytics</button>
+        <button class="btn btn-p" onclick="goPage('ai',document.querySelectorAll('.sb-item')[4])">🤖 Review with AI</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PIPELINE PAGE
+═══════════════════════════════════════════ -->
+<div class="page" id="page-pipeline">
+<style>
+.pipe-steps{display:flex;gap:0;align-items:stretch;margin-bottom:22px;overflow-x:auto;scrollbar-width:none;}
+.pipe-steps::-webkit-scrollbar{display:none;}
+.pipe-step{background:var(--s1);border:1px solid var(--b1);border-radius:0;padding:16px 14px;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:110px;flex:1;position:relative;}
+.pipe-step:first-child{border-radius:10px 0 0 10px;}
+.pipe-step:last-child{border-radius:0 10px 10px 0;}
+.pipe-step+.pipe-step::before{content:'→';position:absolute;left:-11px;top:50%;transform:translateY(-50%);color:var(--mu);font-size:.9rem;z-index:2;background:var(--bg);padding:2px;}
+.pipe-ic{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;margin:0 auto 8px;}
+.pipe-nm{font-size:.76rem;font-weight:700;margin-bottom:3px;}
+.pipe-desc{font-size:.63rem;color:var(--mu);line-height:1.4;}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
+.feat{background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:16px;}
+.feat-ic{font-size:1.6rem;margin-bottom:8px;}
+.feat-nm{font-weight:700;font-size:.84rem;margin-bottom:4px;}
+.feat-desc{font-size:.72rem;color:var(--mu);line-height:1.5;margin-bottom:9px;}
+.feat-tag{font-family:'JetBrains Mono',monospace;font-size:.56rem;padding:2px 7px;border-radius:4px;letter-spacing:.5px;}
+.math-box{background:linear-gradient(135deg,var(--s2),rgba(79,142,247,.04));border:1px solid rgba(79,142,247,.14);border-radius:10px;padding:18px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.math-col{text-align:center;padding:14px 10px;border-radius:8px;}
+.math-num{font-family:'Libre Baskerville',serif;font-size:1.8rem;font-weight:700;line-height:1;margin-bottom:4px;}
+.math-lbl{font-size:.72rem;font-weight:600;margin-bottom:3px;}
+.math-sub{font-size:.64rem;color:var(--mu);}
+@media(max-width:860px){.feat-grid{grid-template-columns:1fr 1fr;}.math-box{grid-template-columns:1fr;}}
+</style>
+<div class="content">
+  <div style="background:linear-gradient(135deg,var(--s2),rgba(79,142,247,.05));border:1px solid var(--b2);border-radius:12px;padding:18px 22px;margin-bottom:20px;">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:2px;text-transform:uppercase;color:var(--ac);margin-bottom:5px;">Vidyapath Content Engine</div>
+    <div style="font-family:'Libre Baskerville',serif;font-size:1.3rem;font-weight:700;margin-bottom:5px;">AI-Powered Production Pipeline</div>
+    <div style="font-size:.8rem;color:var(--mu);line-height:1.6;">From raw notes to 10 interactive formats — in ~60 minutes per topic. Here's how we build the platform at scale.</div>
+  </div>
+
+  <div class="sh" style="margin-bottom:10px;"><div class="sh-t">7-Step Workflow</div></div>
+  <div class="pipe-steps">
+    <div class="pipe-step"><div class="pipe-ic" style="background:rgba(201,124,58,.12)">📄</div><div class="pipe-nm">Raw Notes</div><div class="pipe-desc">PDF / book excerpts, NotebookLM summaries</div></div>
+    <div class="pipe-step"><div class="pipe-ic" style="background:rgba(79,142,247,.12)">🤖</div><div class="pipe-nm">AI Structures</div><div class="pipe-desc">Claude API generates 8 formats as JSON</div></div>
+    <div class="pipe-step"><div class="pipe-ic" style="background:rgba(240,164,41,.12)">✏️</div><div class="pipe-nm">iPad Sketch</div><div class="pipe-desc">Hand-drawn concept maps — human differentiator</div></div>
+    <div class="pipe-step"><div class="pipe-ic" style="background:rgba(124,58,237,.12)">🎨</div><div class="pipe-nm">AI Images</div><div class="pipe-desc">Midjourney scenes with fixed style prompt</div></div>
+    <div class="pipe-step"><div class="pipe-ic" style="background:rgba(6,200,212,.12)">🎙️</div><div class="pipe-nm">AI Voice</div><div class="pipe-desc">ElevenLabs transcript-to-audio narration</div></div>
+    <div class="pipe-step"><div class="pipe-ic" style="background:rgba(239,68,68,.12)">👁️</div><div class="pipe-nm">Human Review</div><div class="pipe-desc">Expert fact-checks all content vs source</div></div>
+    <div class="pipe-step"><div class="pipe-ic" style="background:rgba(16,185,129,.12)">🚀</div><div class="pipe-nm">Publish</div><div class="pipe-desc">Live on platform, tagged, searchable</div></div>
+  </div>
+
+  <div class="sh" style="margin-bottom:10px;"><div class="sh-t">Format Capabilities</div></div>
+  <div class="feat-grid">
+    <div class="feat"><div class="feat-ic">🎨</div><div class="feat-nm">AI Scene Images</div><div class="feat-desc">Midjourney illustrations for hooks and visual stories. Fixed style prompt ensures brand consistency.</div><span class="feat-tag" style="background:rgba(124,58,237,.1);color:var(--ac2);border:1px solid rgba(124,58,237,.2)">AI-POWERED</span></div>
+    <div class="feat"><div class="feat-ic">✏️</div><div class="feat-nm">iPad Hand-drawn Sketches</div><div class="feat-desc">Your biggest differentiator. Handwritten concept maps that feel personal, not AI-generated. Use for top 20% of topics.</div><span class="feat-tag" style="background:rgba(240,164,41,.1);color:var(--go);border:1px solid rgba(240,164,41,.2)">HUMAN TOUCH</span></div>
+    <div class="feat"><div class="feat-ic">📊</div><div class="feat-nm">Slides as JSON Templates</div><div class="feat-desc">6 slide layouts defined once, rendered from JSON data. Add new topics without touching code.</div><span class="feat-tag" style="background:rgba(16,185,129,.1);color:var(--gr);border:1px solid rgba(16,185,129,.2)">TEMPLATEABLE</span></div>
+    <div class="feat"><div class="feat-ic">🎧</div><div class="feat-nm">Audio from Transcript</div><div class="feat-desc">Transcript → ElevenLabs API → synchronized audio with clickable paragraphs. Commuter-friendly.</div><span class="feat-tag" style="background:rgba(79,142,247,.1);color:var(--ac);border:1px solid rgba(79,142,247,.2)">AI-POWERED</span></div>
+    <div class="feat"><div class="feat-ic">📓</div><div class="feat-nm">Smart Notes Auto-format</div><div class="feat-desc">Claude structures notes into notebook CSS with annotations, highlights, and sticky notes. No manual formatting.</div><span class="feat-tag" style="background:rgba(79,142,247,.1);color:var(--ac);border:1px solid rgba(79,142,247,.2)">AI-POWERED</span></div>
+    <div class="feat"><div class="feat-ic">🃏</div><div class="feat-nm">Flashcards + Quiz Bank</div><div class="feat-desc">Generated from structured notes. Spaced repetition rating system tracks confidence per card.</div><span class="feat-tag" style="background:rgba(16,185,129,.1);color:var(--gr);border:1px solid rgba(16,185,129,.2)">AUTO-GENERATED</span></div>
+  </div>
+
+  <div class="sh" style="margin-bottom:10px;"><div class="sh-t">Scalability Math</div></div>
+  <div class="math-box">
+    <div class="math-col" style="background:rgba(239,68,68,.05);border:1px solid rgba(239,68,68,.12)"><div class="math-num" style="color:var(--re)">8-12h</div><div class="math-lbl">Traditional</div><div class="math-sub">Manual creation per topic: writing, designing, recording ❌ Bottleneck</div></div>
+    <div class="math-col" style="background:rgba(16,185,129,.05);border:1px solid rgba(16,185,129,.12)"><div class="math-num" style="color:var(--gr)">~60min</div><div class="math-lbl">Your Pipeline</div><div class="math-sub">AI generates all 8 formats + human review ✅ 8-12× faster</div></div>
+    <div class="math-col" style="background:rgba(249,115,22,.05);border:1px solid rgba(249,115,22,.12)"><div class="math-num" style="color:var(--or)">Human</div><div class="math-lbl">Bottleneck</div><div class="math-sub">⚠️ Expert review is non-negotiable. AI confidently hallucinates exam facts.</div></div>
+  </div>
+</div>
+</div>
+
+<!-- TOAST + MODAL -->
+<div class="toast" id="toast"></div>
+<div class="modal-ov" id="modalOv" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-hdr"><div class="modal-tit" id="modalTit"></div><button class="modal-x" onclick="closeModal()">×</button></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const TOPICS=[
+  {id:'hi1',subj:'hi',color:'#c97c3a',title:'Archaeological Sources in Historical Reconstruction',meta:'35 min · 6 formats',tags:['t-hot','t-pyq'],diff:'hard'},
+  {id:'hi2',subj:'hi',color:'#c97c3a',title:'Vedic Age: Society, Economy & Religion',meta:'28 min · 5 formats',tags:['t-hot'],diff:'med'},
+  {id:'hi3',subj:'hi',color:'#c97c3a',title:'Indus Valley Civilisation — Urban Planning',meta:'32 min · 6 formats',tags:['t-new','t-pyq'],diff:'med'},
+  {id:'ge1',subj:'ge',color:'#2d9a6b',title:'Monsoon Systems & Indian Climate Patterns',meta:'24 min · 5 formats',tags:['t-hot'],diff:'easy'},
+  {id:'ge2',subj:'ge',color:'#2d9a6b',title:'Physiographic Divisions of India',meta:'30 min · 5 formats',tags:['t-done'],diff:'easy'},
+  {id:'po1',subj:'po',color:'#5b72d9',title:'Fundamental Rights & Constitutional Remedies',meta:'38 min · 6 formats',tags:['t-hot','t-pyq'],diff:'hard'},
+  {id:'po2',subj:'po',color:'#5b72d9',title:'Parliament: Structure & Functioning',meta:'42 min · 6 formats',tags:['t-pyq'],diff:'hard'},
+  {id:'ec1',subj:'ec',color:'#d95b9a',title:'Union Budget: Components & Fiscal Policy',meta:'26 min · 4 formats',tags:['t-new'],diff:'med'},
+];
+
+const FC=[
+  {q:'What is Stratigraphy?',a:'A dating technique based on the principle that lower soil layers are older (Law of Superposition). Used to establish relative chronology of archaeological finds.'},
+  {q:'Why are inscriptions considered the most reliable source?',a:'Inscriptions are contemporaneous — written at the time of the event. Engraved on stone/metal, they cannot be altered, unlike manuscripts that get copied and modified over centuries.'},
+  {q:'What makes numismatics crucial for ancient Indian history?',a:'Some rulers are known ONLY through their coins — no literary or epigraphic mention exists. Coins provide proof of existence, dynastic sequence, and economic history simultaneously.'},
+  {q:'Difference between Radiocarbon and Thermoluminescence dating?',a:'Radiocarbon: measures C-14 decay in organic material (bone, wood, charcoal). Thermoluminescence: measures light from crystalline material when heated — used for pottery and baked clay.'},
+  {q:'What is the key limitation of archaeological evidence?',a:"The record is inherently incomplete. In India's tropical climate, organic materials (wood, cloth, leather) decay rapidly. Only inorganic materials like stone, baked clay, and metal survive."},
+  {q:'How does archaeology contradict literary sources?',a:'Literary texts present an idealized order (how society should work). Material remains reveal actual behavior (how society did work). Example: texts claim vegetarian culture; excavated bones prove otherwise.'},
+];
+
+const QZ=[
+  {q:'Which of the following archaeological dating methods is used specifically for inorganic materials like pottery and baked clay?',opts:['Radiocarbon dating','Dendrochronology','Thermoluminescence dating','Potassium-Argon dating'],ans:2,type:'Factual',exp:'Thermoluminescence measures light emitted from crystalline materials when heated. Radiocarbon requires organic carbon — it cannot be used on pottery or baked clay.'},
+  {q:'The basic principle underlying stratigraphy is known as the Law of Superposition. According to this law:',opts:['Upper layers are always older than lower layers','Lower layers are deposited before upper layers, making them older','All layers are deposited simultaneously','Only the topmost layer contains datable material'],ans:1,type:'Conceptual',exp:'The Law of Superposition states that in undisturbed deposits, lower strata are older. This forms the foundation of stratigraphic dating in archaeology.'},
+  {q:'A historian finds a ruler mentioned in no surviving text or literary source. Which of the following would BEST prove this ruler\'s existence?',opts:['Folk songs mentioning the ruler\'s name','A coin bearing the ruler\'s portrait and name','A temple built during the ruler\'s reign','An oral tradition passed down 20 generations'],ans:1,type:'Application',exp:'Coins are contemporaneous, authentic, and often the only evidence for certain rulers. Numismatic evidence has proven existence of multiple Indo-Greek and Kushana rulers not mentioned in texts.'},
+  {q:'Archaeological evidence is considered superior to literary sources for understanding the lives of common people because:',opts:['Literary texts focus exclusively on religious matters','Archaeological evidence is always more recent','Literary texts typically focus on elites; material remains reveal ordinary people\'s lives','Archaeology can cover longer time periods than literature'],ans:2,type:'Analysis',exp:'Literary traditions privilege kings, priests, and the educated elite. Pottery, tools, seeds, and bones found in excavations reveal how common people actually lived — information texts completely ignore.'},
+  {q:'Consider: (1) Epigraphy is more reliable than literary texts as a historical source. (2) Archaeological evidence always corroborates literary accounts. Which is/are correct?',opts:['Only 1','Only 2','Both 1 and 2','Neither 1 nor 2'],ans:0,type:'Critical',exp:'Statement 1 is correct — inscriptions are contemporaneous and tamper-resistant. Statement 2 is INCORRECT — archaeology frequently contradicts literary accounts, revealing the gap between ideal and actual behavior.'},
+];
+
+const TEST_QS=[
+  {q:'Which commission was set up to examine centre-state relations in 1983?',opts:['Balwant Rai Mehta','Sarkaria','Punchhi','Rajamannar'],ans:1,subj:'Polity'},
+  {q:'The term "Thermocline" is associated with which science?',opts:['Meteorology','Oceanography','Glaciology','Volcanology'],ans:1,subj:'Geography'},
+  {q:'Which Ashokan edict mentions Ashoka\'s war against Kalinga?',opts:['Major Rock Edict XII','Major Rock Edict XIII','Pillar Edict VII','Minor Rock Edict I'],ans:1,subj:'History'},
+  {q:'The Fiscal Responsibility and Budget Management Act was enacted in which year?',opts:['1991','1997','2003','2008'],ans:2,subj:'Economics'},
+  {q:'In which schedule of the Indian Constitution are the languages recognized by it listed?',opts:['Sixth','Seventh','Eighth','Ninth'],ans:2,subj:'Polity'},
+  {q:'The "Roaring Forties" refers to:',opts:['A desert wind','Westerlies in Southern Hemisphere','A type of monsoon','Ocean currents near equator'],ans:1,subj:'Geography'},
+  {q:'Ajatashatru was the ruler of which Mahajanapada?',opts:['Kosala','Magadha','Vatsa','Avanti'],ans:1,subj:'History'},
+  {q:'NABARD was established based on recommendations of which committee?',opts:['Narsimham Committee','B. Sivaraman Committee','Rangarajan Committee','Kelkar Committee'],ans:1,subj:'Economics'},
+  {q:'Right to Constitutional Remedies is guaranteed under which Article?',opts:['Article 19','Article 21','Article 32','Article 44'],ans:2,subj:'Polity'},
+  {q:'The Western Ghats are a major biodiversity hotspot primarily because of:',opts:['High altitude','Seasonal rainfall patterns','High endemism and species diversity','Dense human population'],ans:2,subj:'Geography'},
+];
+
+const DIG_DATA=[
+  {bg:'#7A6245',label:'Surface',depth:'0–1m',ic:'🌱',ht:'Present to Recent',desc:'<strong>Modern period</strong>: Recent debris, colonial-era items, contemporary refuse. Shallowest, most disturbed layer — least useful archaeologically.'},
+  {bg:'#6B5235',label:'Medieval Layer',depth:'1–3m',ic:'🏰',ht:'700–1600 CE',desc:'<strong>Medieval period</strong>: Islamic architecture remains, sulphanate/mughal ceramics, iron artifacts. Moderate preservation.'},
+  {bg:'#5C4325',label:'Ancient Layer',depth:'3–8m',ic:'🏛️',ht:'300 BCE–700 CE',desc:'<strong>Ancient period</strong>: Gupta and post-Mauryan era objects. Terracotta figurines, punch-marked coins, early inscriptions. Rich finds.'},
+  {bg:'#4D3315',label:'Early Historical',depth:'8–12m',ic:'⚗️',ht:'600–300 BCE',desc:'<strong>Early historical</strong>: NBP (Northern Black Polished Ware), earliest coins, iron tools. Corresponds to Mahajanapada period.'},
+  {bg:'#3E2508',label:'Prehistoric',depth:'12m+',ic:'🗿',ht:'Before 600 BCE',desc:'<strong>Prehistoric</strong>: Chalcolithic/Neolithic remains. Microliths, painted pottery, no writing. Archaeology is the ONLY source here.'},
+];
+
+const SLIDES=[
+  {ey:'Chapter 3 · Ancient India',bg:'linear-gradient(135deg,#0f1726,#1a2535)',ht:'archaeological\nsources',body:'The systematic study of material remains to reconstruct human history. Essential for all prehistoric periods where no written records exist.',hl:''},
+  {ey:'What Survives?',bg:'linear-gradient(135deg,#1a0f08,#2a1510)',ht:'preservation\nbias',body:'In India\'s tropical climate, organic materials (wood, cloth, leather) decay completely. Stone, baked clay, and metal alone survive millennia.',hl:'The ground doesn\'t preserve everything — it filters before we can dig.'},
+  {ey:'Most Reliable Sources',bg:'linear-gradient(135deg,#0a0f1c,#14102a)',ht:'epigraphy &\nnumismatics',body:'Inscriptions: contemporaneous, tamper-proof, engraved in stone.\nCoins: prove existence of rulers mentioned nowhere else in literature.',hl:'Epigraphy + Numismatics = the two pillars of ancient Indian chronology'},
+  {ey:'Scientific Methods',bg:'linear-gradient(135deg,#081a0f,#0f2a1a)',ht:'dating\nmethods',body:'Four key techniques: Radiocarbon (organic materials), Thermoluminescence (pottery), Archaeobotany (seeds/pollen), Ethnoarchaeology (living communities)',hl:''},
+  {ey:'Key Limitations',bg:'linear-gradient(135deg,#1a0808,#2a0f0f)',ht:'what\narchaeology\ncannot tell us',body:'Cannot reconstruct sequences of events with precision. Cannot identify personal names or motivations. Cannot explain WHY — only WHAT existed.',hl:'Archaeology answers "what" and "when." Literature answers "who" and "why."'},
+  {ey:'Integration',bg:'linear-gradient(135deg,#080f1a,#0f1a2a)',ht:'texts +\narchaeology =\nnuanced history',body:'Neither source type is superior. The richest history emerges where both converge — and the most revealing insights emerge where they contradict.',hl:''},
+];
+
+const ACROS=[
+  {ch:'S',full:'Stratigraphy',det:'Layered excavation dating: lower = older (Law of Superposition). The primary field technique for establishing relative chronology.'},
+  {ch:'I',full:'Inscriptions',det:'Most reliable source — contemporaneous, engraved, impossible to alter. Ashokan edicts give first-hand political information from 250 BCE.'},
+  {ch:'T',full:'Tools & Dating',det:'Scientific dating methods: Radiocarbon for organic material, Thermoluminescence for pottery/ceramics, Potassium-Argon for volcanic sites.'},
+  {ch:'E',full:'Ethno-archaeology',det:'Study of living communities to understand past behavior. How do modern hunter-gatherers use tools? Apply to prehistoric evidence.'},
+  {ch:'S',full:'Sources: Coins',det:'Numismatics — study of coins. Some rulers exist ONLY in coin evidence. Provides dynastic sequence, monetary history, and trade networks.'},
+];
+
+const AI_MODES={
+  socratic:{lbl:'🔮 Socratic',sys:'You are a Socratic tutor for Indian competitive exam preparation (UPSC/SSC/Banking). NEVER give direct answers. Always guide with probing questions. Help students discover answers themselves. Keep responses concise — 2-4 sentences max. Reference authentic source material when relevant.'},
+  explain:{lbl:'📖 Explain',sys:'You are an expert UPSC faculty member. Explain concepts clearly with Indian context analogies. Use examples from Indian history, geography and polity. Be precise and exam-focused. Keep responses to 3-5 sentences unless asked for more detail.'},
+  exam:{lbl:'📝 Exam Mode',sys:'You are a UPSC topper and mentor. When asked questions, answer in proper UPSC Mains format: Introduction (1-2 lines), Main body (structured points), Conclusion (1-2 lines). Use relevant examples, data, and quotes. Be comprehensive but precise.'},
+  quiz:{lbl:'🎯 Quiz Mode',sys:'You are a quiz master for UPSC preparation. Generate a challenging MCQ question with 4 options on the topic asked. Wait for the student to answer. Then explain why the correct answer is right and others are wrong. Always cite which UPSC paper would likely ask this type of question.'},
+};
+const SQ={
+  socratic:['What is stratigraphy?','Why are inscriptions reliable?','How does archaeology help?','Explain numismatics'],
+  explain:['Explain epigraphy','What is thermoluminescence?','Archaeology vs texts?','Indus Valley sources'],
+  exam:['Write a note on archaeological sources','Evaluate epigraphic evidence','Role of numismatics in history'],
+  quiz:['Quiz me on dating methods','Test me on epigraphy','Random UPSC question','Hard question on archaeology'],
+};
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let currentPage='dash', xp=4820, aiMode='socratic', chatHistory=[];
+let fcIdx=0, fcFlipped=false;
+let qzIdx=0, qzAnswered=[], qzDone=false;
+let slIdx=0;
+let apPlaying=false, apTime=0, apDur=754, apSpds=[1,1.25,1.5,2], apSpdIdx=0, apTick=null;
+let testType='quick', testQ=[], testIdx=0, testAnswers=[], testTimer=null, testSec=900, testActive=false;
+let chatLoading=false;
+
+// ── NAVIGATION ────────────────────────────────────────────────────────────────
+function goPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const titles={dash:'Good morning, Ravi 👋',learn:'Archaeological Sources',analytics:'Analytics Dashboard',ai:'AI Tutor',mock:'Mock Test Engine',pipeline:'Content Pipeline'};
+  document.getElementById('pgTitle').textContent=titles[id]||id;
+  currentPage=id;
+  if(id==='analytics') initAnalytics();
+  if(id==='ai') initChat();
+  if(id==='learn') initLearn();
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────────────────
+function openModal(tit,html){
+  document.getElementById('modalTit').textContent=tit;
+  document.getElementById('modalBody').innerHTML=html;
+  document.getElementById('modalOv').classList.add('open');
+}
+function closeModal(){
+  document.getElementById('modalOv').classList.remove('open');
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────────────
+function setExamTab(el){
+  document.querySelectorAll('.exam-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  toast('Switching to '+el.textContent+' mode…');
+}
+
+const SUBJ_MAP={hi:{label:'History',color:'#c97c3a'},ge:{label:'Geography',color:'#2d9a6b'},po:{label:'Polity',color:'#5b72d9'},ec:{label:'Economics',color:'#d95b9a'}};
+let filteredSubj='all', filteredSearch='';
+
+function renderTopics(){
+  const list=document.getElementById('trList');
+  if(!list) return;
+  let data=TOPICS.filter(t=>{
+    if(filteredSubj!=='all'&&t.subj!==filteredSubj) return false;
+    if(filteredSearch&&!t.title.toLowerCase().includes(filteredSearch.toLowerCase())) return false;
+    return true;
+  });
+  list.innerHTML=data.map(t=>`
+    <div class="tr" onclick="openTopicModal('${t.id}')">
+      <div class="tr-dot" style="background:${t.color}"></div>
+      <div class="tr-inf">
+        <div class="tr-tit">${t.title}</div>
+        <div class="tr-meta">${SUBJ_MAP[t.subj].label} · ${t.meta}</div>
+      </div>
+      <div class="tr-tags">
+        ${t.tags.map(tg=>`<span class="tag ${tg}">${tg==='t-hot'?'🔥 Hot':tg==='t-pyq'?'📌 PYQ':tg==='t-new'?'New':tg==='t-done'?'✓ Done':''}</span>`).join('')}
+        <span class="tr-diff diff-${t.diff}">${t.diff}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterSubj(subj,el){
+  filteredSubj=subj;
+  document.querySelectorAll('.tf').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderTopics();
+}
+
+function filterTopics(val){
+  filteredSearch=val;
+  renderTopics();
+}
+
+function openTopicModal(id){
+  const t=TOPICS.find(x=>x.id===id);
+  if(!t) return;
+  openModal(t.title,`
+    <div style="margin-bottom:11px;display:flex;gap:6px;flex-wrap:wrap;">
+      <span class="tag t-${t.subj}">${SUBJ_MAP[t.subj].label}</span>
+      ${t.tags.map(tg=>`<span class="tag ${tg}">${tg==='t-hot'?'🔥 High Frequency':tg==='t-pyq'?'📌 PYQ':tg==='t-new'?'New Topic':tg==='t-done'?'✓ Completed':''}</span>`).join('')}
+    </div>
+    <p style="font-size:.8rem;color:var(--mu);line-height:1.65;margin-bottom:14px;">This topic covers material evidence, epigraphic sources, numismatics, and scientific dating methods as primary tools of historical reconstruction.</p>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:.56rem;letter-spacing:2px;text-transform:uppercase;color:var(--mu);margin-bottom:9px;">Learning Modules</div>
+    ${['🖼️ Visual Story','📊 Slides','🎧 Audio Notes','📓 Smart Notes','🃏 Flashcards','🎯 Quiz','📌 PYQ','⚡ Myths'].map(m=>`
+      <div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--b1);font-size:.79rem;">
+        <span>${m}</span>
+        <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--gr);">✓ Ready</span>
+      </div>`).join('')}
+    <button class="btn btn-p" style="width:100%;margin-top:14px;" onclick="closeModal();goPage('learn',document.querySelectorAll('.sb-item')[1])">Start Learning →</button>
+  `);
+}
+
+function dailyAns(idx){
+  const opts=document.querySelectorAll('.dopt');
+  opts.forEach(o=>o.classList.add('dis'));
+  opts[idx].classList.add(idx===1?'ok':'no');
+  if(idx===1){ opts[idx].querySelector('.dopt-k').textContent='✓'; addXP(10); }
+  else{ opts[1].classList.add('ok'); }
+  document.getElementById('dExp').classList.add('show');
+}
+
+// ── LEARN PAGE ────────────────────────────────────────────────────────────────
+function initLearn(){
+  renderDigLayers();
+  initSlides();
+  initWaveform();
+  initFlashcards();
+  initQuiz();
+  initCompareSlider();
+}
+
+function switchFmt(id,el){
+  document.querySelectorAll('.fpanel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('fmt-'+id).classList.add('active');
+  el.classList.add('active');
+}
+
+// Scene expansion
+const SCENE_DATA=[
+  {title:'Stratigraphy',body:'Every dig site is a layered archive. The Law of Superposition — lower strata are older — was first formally stated by William Smith in the 18th century. In India, the AISI excavation at Hastinapura (1950s) revealed five distinct cultural periods through stratigraphy.'},
+  {title:'Epigraphy & Numismatics',body:'The Ashokan edicts (250 BCE) are the oldest deciphered inscriptions in Indian history. James Prinsep deciphered Brahmi in 1837. Over 140 rulers of ancient India are known ONLY through coins — their kingdoms would be entirely invisible to history without numismatics.'},
+  {title:'Preservation Bias',body:'Mohenjodaro\'s wooden structures are completely gone — we see only brick foundations. The Vedic people likely had rich material culture in wood and cloth, but tropical humidity erased it entirely. What archaeology shows is already a severely filtered sample.'},
+  {title:'Integration of Sources',body:'The best example: texts describe a perfectly stratified varna society. Archaeology shows a more fluid reality — Kshatriya burial sites with Vaishya goods, Brahmin quarters adjacent to mixed-caste residential areas. Neither source alone gives the full picture.'},
+];
+
+function toggleScene(idx){
+  const exp=document.getElementById('sceneExp');
+  const d=SCENE_DATA[idx];
+  if(exp.classList.contains('on')&&exp.dataset.idx==idx){
+    exp.classList.remove('on'); return;
+  }
+  exp.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;"><div style="font-family:'JetBrains Mono',monospace;font-size:.56rem;letter-spacing:2px;color:var(--go)">${d.title.toUpperCase()}</div><button onclick="document.getElementById('sceneExp').classList.remove('on')" style="background:none;border:none;color:var(--mu);cursor:pointer;font-size:14px;">×</button></div><p style="font-family:'Libre Baskerville',serif;font-style:italic;font-size:.87rem;line-height:1.72;color:var(--tx)">${d.body}</p>`;
+  exp.dataset.idx=idx;
+  exp.classList.add('on');
+}
+
+// Compare Slider
+function initCompareSlider(){
+  const wrap=document.getElementById('cmpWrap');
+  const b=document.getElementById('cmpB');
+  const line=document.getElementById('cmpLine');
+  if(!wrap||!b||!line) return;
+  let dragging=false;
+  function update(e){
+    const r=wrap.getBoundingClientRect();
+    const x=e.touches?e.touches[0].clientX:e.clientX;
+    const pct=Math.max(5,Math.min(95,((x-r.left)/r.width)*100));
+    b.style.clipPath=`inset(0 ${100-pct}% 0 0)`;
+    line.style.left=pct+'%';
+  }
+  wrap.addEventListener('mousedown',e=>{dragging=true;update(e);});
+  wrap.addEventListener('touchstart',e=>{dragging=true;update(e);},{passive:true});
+  document.addEventListener('mousemove',e=>{if(dragging)update(e);});
+  document.addEventListener('touchmove',e=>{if(dragging)update(e);},{passive:true});
+  document.addEventListener('mouseup',()=>dragging=false);
+  document.addEventListener('touchend',()=>dragging=false);
+}
+
+// Dig Layers
+function renderDigLayers(){
+  const el=document.getElementById('digLayers');
+  if(!el) return;
+  el.innerHTML=DIG_DATA.map((d,i)=>`
+    <div class="dl" onclick="toggleDig(this)">
+      <div class="dl-front" style="background:${d.bg}">
+        <div class="dl-depth">${d.depth}</div>
+        <div class="dl-ic">${d.ic}</div>
+        <div><div class="dl-nm">${d.label}</div><div class="dl-ht">${d.ht}</div></div>
+        <div class="dl-ar">›</div>
+      </div>
+      <div class="dl-body"><div class="dl-cnt">${d.desc}</div></div>
+    </div>`).join('');
+}
+function toggleDig(el){ el.classList.toggle('on'); }
+
+// Slides
+function initSlides(){
+  const stage=document.getElementById('slStage');
+  const dots=document.getElementById('slDots');
+  const thumbs=document.getElementById('slThumbs');
+  if(!stage) return;
+  stage.innerHTML=SLIDES.map((s,i)=>`
+    <div class="sl${i===0?' on':''}" style="background:${s.bg}">
+      <div class="sl-ey2" style="color:var(--hi)">${s.ey}</div>
+      <div class="sl-tit2">${s.ht.replace(/\n/g,'<br>')}</div>
+      <div class="sl-bod2">${s.body.replace(/\n/g,'<br>')}</div>
+      ${s.hl?`<div class="sl-hl2">${s.hl}</div>`:''}
+      ${i===3?`<div class="sl-grid2">
+        <div class="sl-box2"><div class="sl-bic">☢️</div><div class="sl-bnm">Radiocarbon</div><div class="sl-bsb">Organic · up to 50k yrs</div></div>
+        <div class="sl-box2"><div class="sl-bic">🏺</div><div class="sl-bnm">Thermoluminescence</div><div class="sl-bsb">Pottery &amp; ceramics</div></div>
+        <div class="sl-box2"><div class="sl-bic">🌿</div><div class="sl-bnm">Archaeobotany</div><div class="sl-bsb">Seeds &amp; pollen</div></div>
+        <div class="sl-box2"><div class="sl-bic">👥</div><div class="sl-bnm">Ethnoarchaeology</div><div class="sl-bsb">Living communities</div></div>
+      </div>`:''}</div>`).join('');
+  dots.innerHTML=SLIDES.map((_,i)=>`<div class="sl-dot${i===0?' active':''}" onclick="gotoSlide(${i})"></div>`).join('');
+  thumbs.innerHTML=SLIDES.map((s,i)=>`<div class="sl-thumb${i===0?' active':''}" onclick="gotoSlide(${i})">${i+1}/${SLIDES.length}<br>${s.ey}</div>`).join('');
+}
+function gotoSlide(n){
+  slIdx=n;
+  document.querySelectorAll('.sl').forEach((s,i)=>s.className='sl'+(i===n?' on':''));
+  document.querySelectorAll('.sl-dot').forEach((d,i)=>d.className='sl-dot'+(i===n?' active':''));
+  document.querySelectorAll('.sl-thumb').forEach((t,i)=>t.className='sl-thumb'+(i===n?' active':''));
+  document.getElementById('slCtr').textContent=`${n+1} / ${SLIDES.length}`;
+}
+function changeSlide(dir){
+  gotoSlide((slIdx+dir+SLIDES.length)%SLIDES.length);
+}
+
+// Audio
+function initWaveform(){
+  const w=document.getElementById('apWave');
+  if(!w) return;
+  w.innerHTML=Array.from({length:60},(_,i)=>`<div class="wv" style="height:${8+Math.random()*16}px;flex:1"></div>`).join('');
+}
+function toggleAudio(){
+  apPlaying=!apPlaying;
+  document.getElementById('apPlay').textContent=apPlaying?'⏸':'▶';
+  document.getElementById('panim').className='panim'+(apPlaying?' on':'');
+  if(apPlaying){
+    apTick=setInterval(()=>{
+      apTime=Math.min(apTime+1,apDur);
+      updateAudioUI();
+      if(apTime>=apDur){ clearInterval(apTick); apPlaying=false; document.getElementById('apPlay').textContent='▶'; document.getElementById('panim').className='panim'; }
+    },1000/apSpds[apSpdIdx]);
+  } else { clearInterval(apTick); }
+}
+function skipAudio(d){ apTime=Math.max(0,Math.min(apDur,apTime+d)); updateAudioUI(); }
+function jumpAudio(s){ apTime=s; updateAudioUI(); document.querySelectorAll('.tx-p').forEach(p=>p.classList.remove('active')); const el=document.querySelector(`.tx-p[data-s="${s}"]`); if(el) el.classList.add('active'); }
+function scrubAudio(e){ const w=document.getElementById('apWave'); const r=w.getBoundingClientRect(); apTime=Math.round(((e.clientX-r.left)/r.width)*apDur); updateAudioUI(); }
+function cycleSpd(){ apSpdIdx=(apSpdIdx+1)%apSpds.length; document.getElementById('apSpd').textContent=apSpds[apSpdIdx]+'×'; }
+function updateAudioUI(){
+  const m=Math.floor(apTime/60),s=apTime%60;
+  document.getElementById('apCur').textContent=`${m}:${s<10?'0':''}${s}`;
+  const pct=apTime/apDur;
+  const bars=document.querySelectorAll('.wv');
+  bars.forEach((b,i)=>b.classList.toggle('played',i<Math.round(pct*bars.length)));
+  const secs=[0,80,180,330,465,600];
+  document.querySelectorAll('.tx-p').forEach((p,i)=>{
+    const next=secs[i+1]||apDur;
+    p.classList.toggle('active',apTime>=secs[i]&&apTime<next);
+  });
+}
+function playClip(el){ document.querySelectorAll('.aclip').forEach(c=>c.classList.remove('on')); el.classList.add('on'); el.querySelector('.aclip-pl').innerHTML='<div class="panim on" style="height:12px"><div class="pb" style="height:4px"></div><div class="pb" style="height:8px"></div><div class="pb" style="height:4px"></div></div>'; toast('▶ Playing: '+el.querySelector('.aclip-tit').textContent); }
+
+// Flashcards
+function initFlashcards(){ renderCard(); }
+function renderCard(){
+  const s=document.getElementById('fcStage');
+  if(!s) return;
+  s.classList.remove('flipped'); fcFlipped=false;
+  document.getElementById('fcQ').textContent=FC[fcIdx].q;
+  document.getElementById('fcA').textContent=FC[fcIdx].a;
+  document.getElementById('fcCtr').textContent=`${fcIdx+1} / ${FC.length}`;
+  document.getElementById('confRow').style.display='none';
+  document.querySelectorAll('.conf-btn').forEach(b=>b.classList.remove('sel'));
+}
+function flipCard(){
+  const s=document.getElementById('fcStage');
+  s.classList.toggle('flipped');
+  fcFlipped=!fcFlipped;
+  if(fcFlipped) document.getElementById('confRow').style.display='flex';
+}
+function nextCard(){ fcIdx=(fcIdx+1)%FC.length; renderCard(); }
+function prevCard(){ fcIdx=(fcIdx-1+FC.length)%FC.length; renderCard(); }
+function rateCard(r){ document.querySelectorAll('.conf-btn').forEach(b=>b.classList.remove('sel')); document.querySelectorAll('.conf-btn')[r-1].classList.add('sel'); addXP(r*5); toast(r===3?'✅ Marked as known! +15 XP':'📝 Noted!'); setTimeout(()=>nextCard(),800); }
+
+// Quiz
+function initQuiz(){ qzIdx=0; qzAnswered=[]; qzDone=false; renderQuiz(); }
+function renderQuiz(){
+  const area=document.getElementById('qzArea');
+  const pf=document.getElementById('qzPf');
+  if(!area) return;
+  if(qzDone){
+    const correct=qzAnswered.filter((a,i)=>a===QZ[i].ans).length;
+    const pct=Math.round((correct/QZ.length)*100);
+    area.innerHTML=`<div class="score-screen">
+      <div class="score-big">${pct}%</div>
+      <div class="score-msg">${pct>=80?'🏆 Excellent!':pct>=60?'👍 Good!':'📖 Keep Practicing!'}</div>
+      <div class="score-sub">${correct}/${QZ.length} correct · ${QZ.length-correct} wrong</div>
+      <div class="score-stats">
+        <div><span class="ss-num" style="color:var(--gr)">${correct}</span><div class="ss-lbl">Correct</div></div>
+        <div><span class="ss-num" style="color:var(--re)">${QZ.length-correct}</span><div class="ss-lbl">Wrong</div></div>
+        <div><span class="ss-num" style="color:var(--go)">${correct*20} XP</span><div class="ss-lbl">Earned</div></div>
+      </div>
+      <button class="btn btn-p" onclick="initQuiz()">Try Again</button>
+    </div>`;
+    addXP(correct*20);
+    return;
+  }
+  pf.style.width=`${((qzIdx+1)/QZ.length)*100}%`;
+  const q=QZ[qzIdx];
+  area.innerHTML=`<div class="qz-card">
+    <div class="qz-meta"><span class="qz-num">Q${qzIdx+1} of ${QZ.length}</span><span class="qz-type">${q.type}</span></div>
+    <div class="qz-q">${q.q}</div>
+    <div class="qz-opts">${q.opts.map((o,i)=>`<div class="qz-opt" id="qo${i}" onclick="answerQuiz(${i})"><span class="qz-key">${String.fromCharCode(65+i)}</span>${o}</div>`).join('')}</div>
+    <div class="qz-exp" id="qzExp">${q.exp}</div>
+    <div id="qzNextWrap" style="margin-top:12px;display:none"><button class="btn btn-p btn-sm" onclick="nextQuiz()">Next Question →</button></div>
+  </div>`;
+}
+function answerQuiz(idx){
+  const q=QZ[qzIdx];
+  qzAnswered[qzIdx]=idx;
+  document.querySelectorAll('.qz-opt').forEach((o,i)=>{
+    o.classList.add('dis');
+    if(i===q.ans) o.classList.add('ok');
+    else if(i===idx&&idx!==q.ans) o.classList.add('no');
+  });
+  document.getElementById('qzExp').classList.add('on');
+  document.getElementById('qzNextWrap').style.display='block';
+  if(idx===q.ans) addXP(20);
+}
+function nextQuiz(){ qzIdx++; if(qzIdx>=QZ.length){ qzDone=true; } renderQuiz(); }
+
+// Memory
+function toggleAcro(i){
+  const lts=document.querySelectorAll('.ac-lt');
+  lts.forEach((l,j)=>l.classList.toggle('on',j===i));
+  document.getElementById('acDet').textContent=`${ACROS[i].full}: ${ACROS[i].det}`;
+}
+
+// ── ANALYTICS ────────────────────────────────────────────────────────────────
+function initAnalytics(){
+  // Heatmap
+  const hm=document.getElementById('hmGrid');
+  if(hm&&!hm.children.length){
+    let h='';
+    for(let i=0;i<53*7;i++){
+      const w=i>53*7-90?Math.random():Math.random()*.3;
+      const l=w>.7?'l4':w>.45?'l3':w>.2?'l2':w>.05?'l1':'';
+      h+=`<div class="hm ${l}"></div>`;
+    }
+    hm.innerHTML=h;
+  }
+  // Weekly bars
+  const wb=document.getElementById('wkBars');
+  if(wb&&!wb.children.length){
+    const vals=[4,7,5,9,6,12,8,11];
+    const labels=['W1','W2','W3','W4','W5','W6','W7','W8'];
+    const max=12;
+    wb.innerHTML=vals.map((v,i)=>`<div class="bc-col"><div class="bc-val">${v}</div><div class="bc-fill" style="height:${(v/max)*88}%;background:linear-gradient(to top,var(--ac),var(--ac2));border-radius:3px 3px 0 0"></div><div class="bc-lbl">${labels[i]}</div></div>`).join('');
+  }
+  // Hour bars
+  const hb=document.getElementById('hrBars');
+  if(hb&&!hb.children.length){
+    const vals=[2.5,1.8,3.2,2.1,3.8,2.9,1.2];
+    const labels=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    const max=4;
+    hb.innerHTML=vals.map((v,i)=>`<div class="bc-col"><div class="bc-val">${v}h</div><div class="bc-fill" style="height:${(v/max)*88}%;background:linear-gradient(to top,var(--cy),var(--ac));border-radius:3px 3px 0 0"></div><div class="bc-lbl">${labels[i]}</div></div>`).join('');
+  }
+  // Accuracy rings
+  const rings=document.getElementById('accRings');
+  if(rings&&!rings.children.length){
+    const subjs=[{nm:'History',val:74,col:'#c97c3a'},{nm:'Geography',val:88,col:'#2d9a6b'},{nm:'Polity',val:92,col:'#5b72d9'},{nm:'Economics',val:58,col:'#d95b9a'},{nm:'Science',val:67,col:'#06a8c4'},{nm:'Environment',val:81,col:'#6abf4b'}];
+    rings.innerHTML=subjs.map(s=>{
+      const r=44,c=50,circ=2*Math.PI*r,fill=(s.val/100)*circ;
+      return `<div class="ring-wrap"><svg width="100" height="100" viewBox="0 0 100 100"><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="var(--s2)" stroke-width="7"/><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${s.col}" stroke-width="7" stroke-dasharray="${fill} ${circ}" stroke-dashoffset="${circ*.25}" stroke-linecap="round"/><text x="${c}" y="${c}" text-anchor="middle" dy=".35em" fill="${s.col}" font-family="JetBrains Mono,monospace" font-size="16" font-weight="700">${s.val}%</text></svg><div class="ring-lbl">${s.nm}</div></div>`;
+    }).join('');
+  }
+  // Weak topics
+  const wk=document.getElementById('wkList');
+  if(wk&&!wk.children.length){
+    const data=[{n:'Modern History: Partition',s:'History',acc:42,pct:42},{n:'Indian Ocean Currents',s:'Geography',acc:38,pct:38},{n:'Directive Principles',s:'Polity',acc:51,pct:51},{n:'Monetary Policy Tools',s:'Economics',acc:34,pct:34},{n:'Carbon Credit Mechanism',s:'Environment',acc:45,pct:45}];
+    wk.innerHTML=data.map((d,i)=>`<div class="wk-item"><div class="wk-rank">${i+1}</div><div class="wk-inf"><div class="wk-tit">${d.n}</div><div class="wk-sub">${d.s}</div></div><div class="wk-bar"><div class="wk-fill" style="width:${d.pct}%"></div></div><div class="wk-sc">${d.acc}%</div><button class="wk-act" onclick="goPage('learn',document.querySelectorAll('.sb-item')[1])">Revise →</button></div>`).join('');
+  }
+}
+
+// ── AI TUTOR ──────────────────────────────────────────────────────────────────
+function initChat(){
+  const msgs=document.getElementById('chatMsgs');
+  if(!msgs||msgs.children.length) return;
+  chatHistory=[];
+  addMsg('ai','Hello! I\'m Vidya, your AI tutor for UPSC preparation. I\'m in <strong>Socratic mode</strong> — I\'ll guide you to answers with questions rather than giving them directly. What topic shall we explore? 🏛️');
+  renderSuggestedQs();
+}
+
+function setAIMode(el,mode){
+  document.querySelectorAll('.ai-mbtn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  aiMode=mode;
+  document.getElementById('aiModeLbl').textContent=AI_MODES[mode].lbl;
+  renderSuggestedQs();
+  addMsg('ai',`Switching to <strong>${AI_MODES[mode].lbl}</strong> mode. ${mode==='socratic'?'I\'ll guide you with questions.':mode==='explain'?'Ask me anything — I\'ll explain clearly with Indian context.':mode==='exam'?'Ask me questions — I\'ll answer in UPSC Mains format.':'Ask for a topic and I\'ll quiz you!'}`);
+}
+
+function renderSuggestedQs(){
+  const sq=document.getElementById('sqChips');
+  if(!sq) return;
+  sq.innerHTML=(SQ[aiMode]||[]).map(q=>`<div class="sq-chip" onclick="useSQ('${q}')">${q}</div>`).join('');
+}
+
+function useSQ(q){ document.getElementById('chatTA').value=q; sendMsg(); }
+
+function addMsg(role,html){
+  const msgs=document.getElementById('chatMsgs');
+  const d=document.createElement('div');
+  d.className='cmsg '+role;
+  const av=document.createElement('div');
+  av.className='msg-av '+role;
+  av.textContent=role==='ai'?'V':'RK';
+  const bub=document.createElement('div');
+  bub.className='msg-bub '+role;
+  bub.innerHTML=html;
+  d.appendChild(av); d.appendChild(bub);
+  msgs.appendChild(d);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+function addTyping(){
+  const msgs=document.getElementById('chatMsgs');
+  const d=document.createElement('div');
+  d.className='cmsg ai'; d.id='typingMsg';
+  d.innerHTML=`<div class="msg-av ai">V</div><div class="msg-bub ai"><span class="tdots"><span></span><span></span><span></span></span></div>`;
+  msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight;
+}
+function removeTyping(){ const t=document.getElementById('typingMsg'); if(t) t.remove(); }
+
+async function sendMsg(){
+  const ta=document.getElementById('chatTA');
+  const msg=ta.value.trim();
+  if(!msg||chatLoading) return;
+  ta.value=''; ta.style.height='';
+  addMsg('user',msg);
+  chatHistory.push({role:'user',content:msg});
+  chatLoading=true; addTyping();
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,system:AI_MODES[aiMode].sys,messages:chatHistory})
+    });
+    const data=await res.json();
+    removeTyping();
+    const txt=data.content?.[0]?.text||'Sorry, I could not get a response. Please try again.';
+    addMsg('ai',txt.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>'));
+    chatHistory.push({role:'assistant',content:txt});
+  } catch(e){
+    removeTyping();
+    addMsg('ai','I\'m having trouble connecting to the AI service. Here\'s what I know about your question: Archaeological sources include epigraphy (inscriptions), numismatics (coins), stratigraphy, and scientific dating methods like radiocarbon and thermoluminescence. What specific aspect would you like to explore?');
+  }
+  chatLoading=false;
+}
+
+function clearChat(){ document.getElementById('chatMsgs').innerHTML=''; chatHistory=[]; initChat(); }
+function handleChatKey(e){ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();} }
+function autoResize(el){ el.style.height=''; el.style.height=Math.min(el.scrollHeight,80)+'px'; }
+
+// ── MOCK TEST ─────────────────────────────────────────────────────────────────
+function selTestType(el,type){
+  document.querySelectorAll('.mt-card').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel'); testType=type;
+}
+
+function startTest(){
+  document.getElementById('mt-setup').style.display='none';
+  document.getElementById('mt-active').style.display='block';
+  testQ=[...TEST_QS].sort(()=>Math.random()-.5).slice(0,testType==='full'?10:testType==='subject'?10:10);
+  testIdx=0; testAnswers=new Array(testQ.length).fill(null);
+  testSec=testType==='full'?7200:testType==='subject'?2400:900;
+  testActive=true;
+  renderTestQ(); renderPalette();
+  document.getElementById('tTotal').textContent=testQ.length;
+  clearInterval(testTimer);
+  testTimer=setInterval(()=>{
+    if(!testActive) return;
+    testSec--;
+    const m=Math.floor(testSec/60),s=testSec%60;
+    const tEl=document.getElementById('tTimer');
+    tEl.textContent=`${m}:${s<10?'0':''}${s}`;
+    tEl.className='tst-timer'+(testSec<60?' warn':'');
+    if(testSec<=0) submitTest();
+  },1000);
+}
+
+function renderTestQ(){
+  const q=testQ[testIdx];
+  document.getElementById('tQN').textContent=testIdx+1;
+  document.getElementById('tBar').style.width=`${((testIdx+1)/testQ.length)*100}%`;
+  document.getElementById('tQMeta').textContent=`Q${testIdx+1} · ${q.subj}`;
+  document.getElementById('tQTx').textContent=q.q;
+  const already=testAnswers[testIdx];
+  document.getElementById('tOpts').innerHTML=q.opts.map((o,i)=>`<div class="tst-opt${already!==null?` dis${i===q.ans?' ok':i===already&&already!==q.ans?' no':''}`:''}" onclick="answerTest(${i})" id="to${i}"><span class="tst-key">${String.fromCharCode(65+i)}</span>${o}</div>`).join('');
+  renderPalette();
+}
+
+function answerTest(idx){
+  if(testAnswers[testIdx]!==null) return;
+  testAnswers[testIdx]=idx;
+  const q=testQ[testIdx];
+  document.querySelectorAll('.tst-opt').forEach((o,i)=>{
+    o.classList.add('dis');
+    if(i===q.ans) o.classList.add('ok');
+    else if(i===idx&&idx!==q.ans) o.classList.add('no');
+  });
+  let score=0;
+  testAnswers.forEach((a,i)=>{ if(a===null) return; if(a===testQ[i].ans) score+=2; else score-=0.66; });
+  document.getElementById('tScore').textContent=Math.max(0,score).toFixed(1);
+  renderPalette();
+}
+
+function testNav(dir){
+  const n=testIdx+dir;
+  if(n>=0&&n<testQ.length){ testIdx=n; renderTestQ(); }
+}
+
+function skipQ(){
+  if(testAnswers[testIdx]===null) testAnswers[testIdx]=-1;
+  if(testIdx<testQ.length-1){ testIdx++; renderTestQ(); }
+}
+
+function renderPalette(){
+  const pal=document.getElementById('tPalette');
+  if(!pal) return;
+  pal.innerHTML=testQ.map((_,i)=>`<div class="tst-pq${i===testIdx?' cur':testAnswers[i]===null?'':testAnswers[i]===-1?' skip':' ans'}" onclick="testIdx=${i};renderTestQ()">${i+1}</div>`).join('');
+}
+
+function submitTest(){
+  clearInterval(testTimer); testActive=false;
+  document.getElementById('mt-active').style.display='none';
+  document.getElementById('mt-result').style.display='block';
+  let correct=0, wrong=0, skipped=0, score=0;
+  testAnswers.forEach((a,i)=>{
+    if(a===null||a===-1) skipped++;
+    else if(a===testQ[i].ans){ correct++; score+=2; }
+    else{ wrong++; score-=0.66; }
+  });
+  score=Math.max(0,score);
+  const pct=Math.round((correct/testQ.length)*100);
+  document.getElementById('rScore').textContent=`${correct}/${testQ.length}`;
+  document.getElementById('rGrade').textContent=pct>=80?'🏆 Excellent!':pct>=60?'👍 Good Job!':'📖 Keep Practicing!';
+  document.getElementById('rSub').textContent=`Score: ${score.toFixed(1)} marks · ${pct}% accuracy`;
+  document.getElementById('rStats').innerHTML=`<div><span class="rs-num" style="color:var(--gr)">${correct}</span><div class="rs-lbl">Correct</div></div><div><span class="rs-num" style="color:var(--re)">${wrong}</span><div class="rs-lbl">Wrong</div></div><div><span class="rs-num" style="color:var(--or)">${skipped}</span><div class="rs-lbl">Skipped</div></div><div><span class="rs-num" style="color:var(--go)">${correct*40} XP</span><div class="rs-lbl">Earned</div></div>`;
+  addXP(correct*40);
+}
+
+function resetTest(){
+  document.getElementById('mt-result').style.display='none';
+  document.getElementById('mt-setup').style.display='block';
+}
+
+// ── UTILITIES ─────────────────────────────────────────────────────────────────
+function addXP(n){
+  xp+=n;
+  const el=document.getElementById('xpNum');
+  if(el) el.textContent=xp.toLocaleString();
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+renderTopics();
+</script>
+</main>
+</body>
+</html>
